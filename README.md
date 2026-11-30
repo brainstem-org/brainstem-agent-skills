@@ -6,62 +6,62 @@ language ("find sessions with hippocampal silicon-probe recordings", "add a viru
 mouse M04") and the agent finds the right records, builds valid API calls, and shows every change for
 your approval before writing.
 
-The skills follow the open [Agent Skills](https://agentskills.io) format. They hold agent behavior only:
-how to connect, stay safe and confirm writes. Everything about BrainSTEM itself (resources, fields,
-relationships, schemas, guides) comes from the **agent reference** that each BrainSTEM server publishes
-at `/reference/` (public), generated from its own code. An agent therefore always works from
-the description of the exact server it talks to, and nothing in this repository can drift from it.
-
-> **Status: 0.3.0 (preview).** The skills need a server whose agent reference has format 1.x and the
-`specimen-1` data model, and the Python client 2.1.0 or later for writes and exports.
-www.brainstem.org meets these requirements. See [COMPATIBILITY.md](COMPATIBILITY.md).
-
-## Skills
-
-| Skill | Use it to |
-|---|---|
-| `brainstem-overview` | learn how BrainSTEM organizes data, where something is recorded, how permissions work |
-| `brainstem-search` | find, list and compare records by species, brain region, probe, acquisition type, procedure, behavior, date or numeric parameters (read-only) |
-| `brainstem-create` | add projects, subjects, sessions, procedures, recordings, interfaces, materials, specimens and logs |
-| `brainstem-update` | correct, link, tag or delete existing records safely |
-| `brainstem-project-setup` | onboard a lab or set up a new project, reusing existing resources |
-| `brainstem-export` | export a project or session as JSON, or convert it to NWB files with [`brainstem-nwb`](https://github.com/brainstem-org/brainstem-nwb) |
-
 ## Install
 
-**Claude Code** (plugin marketplace):
+The easiest way is to paste this into your agent:
+
+```text
+Install the BrainSTEM skills from https://github.com/brainstem-org/brainstem-agent-skills
+```
+
+Or install it yourself using the option that fits your setup:
+
+**Any supported agent** (Claude Code, Codex, Cursor, GitHub Copilot, Pi, and
+[more](https://github.com/vercel-labs/skills/blob/main/docs/agents.md); requires Node.js 22.20+):
+
+```sh
+npx skills add brainstem-org/brainstem-agent-skills -g
+```
+
+Omit `-g` to install in the current project only. For an unattended install of all BrainSTEM skills
+for Claude Code only, add `--skill '*' -a claude-code -y`. Use `--all` only if you want every
+skill installed for every supported agent.
+
+**Claude Code plugin** (no Node.js required; exposes `/brainstem:brainstem-search`, etc.):
 
 ```text
 /plugin marketplace add brainstem-org/brainstem-agent-skills
 /plugin install brainstem@brainstem
 ```
 
-Skills then appear as `/brainstem:brainstem-search` and so on, and load automatically when relevant.
-
-**Copying the skill folders** (Claude Code personal or project skills, Codex, other environments that
-read `<skill>/SKILL.md` folders):
+**Manual / Bash** (no Node.js required; any OS): download or clone this repository and copy the
+`brainstem-*` folders from `skills/` into your agent’s skills directory (keeping each folder’s
+`SKILL.md` and `references/` together). From Bash, choose one of these examples:
 
 ```bash
-git clone https://github.com/brainstem-org/brainstem-agent-skills
-cd brainstem-agent-skills
-tools/install.sh claude            # ~/.claude/skills
-tools/install.sh codex             # ~/.agents/skills
-tools/install.sh <directory>       # anywhere else
+tools/install.sh claude --project  # Claude Code, current project
+tools/install.sh codex             # Codex, all projects
+tools/install.sh ./my-skills       # Custom destination
 ```
 
-Which environments are tested is listed in [COMPATIBILITY.md](COMPATIBILITY.md).
+Only `claude` and `codex` accept `--project`.
 
 ## Connect to BrainSTEM
 
-1. Install the Python client: `pip install brainstem_python_api_tools` (2.1.0 or later). For NWB
-   exports, also `pip install brainstem-nwb`.
-2. Authenticate **in your own terminal**, not through the agent: `brainstem login` (opens the browser;
-   supports two-factor authentication). Or create a token at
-   <https://www.brainstem.org/private/users/tokens/> and `export BRAINSTEM_API_TOKEN=...` before starting
-   the agent.
-3. For another server (for example a local development instance): `export BRAINSTEM_API_URL=http://127.0.0.1:8000`.
+| What you want to do | Setup |
+|---|---|
+| Explore BrainSTEM or search public projects | None — start asking right away |
+| Read/write private records or export JSON | `pip install "brainstem_python_api_tools>=2.1.0"`, then run `brainstem login` in your terminal |
+| Convert projects or sessions to NWB | `pip install brainstem-nwb` (also installs the Python client), then run `brainstem login` |
 
-The agent reads the agent reference without a token; it needs the token only for private records.
+- **Authenticate in your own terminal**, not through the agent: `brainstem login` opens the browser,
+  supports two-factor authentication, and caches credentials for terminals and IDE agents.
+- **No browser / headless / CI:** create a token at
+  <https://www.brainstem.org/private/users/tokens/> and set `BRAINSTEM_API_TOKEN` before starting
+  the agent (`export BRAINSTEM_API_TOKEN=...`, or `$env:BRAINSTEM_API_TOKEN="..."` in PowerShell).
+- **Another server** (for example a local instance): set `BRAINSTEM_API_URL` (for example
+  `http://127.0.0.1:8000`).
+
 Agents never ask for your password and are instructed never to print or store your token. You can read
 the reference yourself at `<server>/reference/` or with `brainstem reference index.md`, and the JSON
 Schemas of every type and version at `<server>/schemas/`.
@@ -79,6 +79,29 @@ Ask naturally; the matching skill loads on its own:
 
 Every write is shown first as a change plan; nothing is written until you say yes. Deletes and bulk
 changes ask twice. More walkthroughs: [examples/](examples/README.md).
+
+## Skills
+
+| Skill | Use it to |
+|---|---|
+| `brainstem-overview` | learn how BrainSTEM organizes data, where something is recorded, how permissions work |
+| `brainstem-search` | find, list and compare records by species, brain region, probe, acquisition type, procedure, behavior, date or numeric parameters (read-only) |
+| `brainstem-create` | add projects, subjects, sessions, procedures, recordings, interfaces, materials, specimens and logs |
+| `brainstem-update` | correct, link, tag or delete existing records safely |
+| `brainstem-project-setup` | onboard a lab or set up a new project, reusing existing resources |
+| `brainstem-export` | export a project or session as JSON, or convert it to NWB files with [`brainstem-nwb`](https://github.com/brainstem-org/brainstem-nwb) |
+
+## About the skills
+
+The skills follow the open [Agent Skills](https://agentskills.io) format. They hold agent behavior only:
+how to connect, stay safe and confirm writes. Everything about BrainSTEM itself (resources, fields,
+relationships, schemas, guides) comes from the **agent reference** that each BrainSTEM server publishes
+at `/reference/` (public), generated from its own code. An agent therefore always works from
+the description of the exact server it talks to, and nothing in this repository can drift from it.
+
+> **Status: 0.3.0 (preview).** The skills need a server whose agent reference has format 1.x and the
+> `specimen-1` data model, and the Python client 2.1.0 or later for writes and exports.
+> www.brainstem.org meets these requirements. See [COMPATIBILITY.md](COMPATIBILITY.md).
 
 ## Troubleshooting
 
