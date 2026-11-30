@@ -130,6 +130,9 @@ def test_agent_reference_endpoint(api):
     assert status == 200 and content_type.startswith("text/markdown") and "data_model: `specimen-1`" in text
     status, _, _ = api.raw("/reference/index.md", token="stale-token")
     assert status == 200
+    entries = api.log.read_text().splitlines()[-2:]
+    assert [json.loads(line)["has_authorization"] for line in entries] == [False, True]
+    assert "stale-token" not in entries[-1]
     status, _, text = api.raw("/reference/resources/session.md", token=None)
     assert status == 200 and "session" in text
     status, content_type, text = api.raw("/reference/data/manifest.json", token=None)

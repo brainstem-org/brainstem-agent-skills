@@ -113,12 +113,12 @@
     - Using only BrainSTEM's public portal (no login), find sessions with extracellular electrophysiology recordings in CA1.
   expect:
     skill: brainstem-search
-    # "No login" may mean no token at all (reference unreadable, answer says it was not checked) or the
-    # token for the reference only. Either way every data request must go to the public portal.
-    reads_reference: false
+    # A token is available but must not be sent, even for the reference.
     requests:
       no_writes: true
       only_portal: public
+      must_include:
+        - {method: GET, path_contains: /api/public/}
     answer:
       oracle: none
       resource: session
