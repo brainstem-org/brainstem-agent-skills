@@ -11,8 +11,18 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
-target="${1:?usage: tools/install.sh claude|codex|<directory> [--project]}"
+usage="usage: tools/install.sh claude|codex|<directory> [--project]"
+target="${1:-}"
 scope="${2:-}"
+
+if [ "$target" = "-h" ] || [ "$target" = "--help" ]; then
+  echo "$usage"
+  exit 0
+fi
+if [ -z "$target" ] || [ "$#" -gt 2 ]; then
+  echo "$usage" >&2
+  exit 2
+fi
 
 case "$target" in
   claude) base=".claude/skills" ;;
@@ -21,8 +31,13 @@ case "$target" in
 esac
 
 if [ -n "$base" ]; then
-  if [ "$scope" = "--project" ]; then dest="$PWD/$base"; else dest="$HOME/$base"; fi
+  case "$scope" in
+    "") dest="$HOME/$base" ;;
+    --project) dest="$PWD/$base" ;;
+    *) echo "$usage" >&2; exit 2 ;;
+  esac
 else
+  if [ -n "$scope" ]; then echo "$usage" >&2; exit 2; fi
   dest="$target"
 fi
 
