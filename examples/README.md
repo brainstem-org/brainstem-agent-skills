@@ -78,5 +78,5 @@ limitations as listed in the server's `guides/export.md`.
 
 The agent checks that `brainstem-nwb` is installed, asks for the experimenter, lab and institution
 (BrainSTEM does not record them), runs a dry run and reports what would be written, then exports. It
-reports the 57 files written, the manifest, and the validation results (pynwb, NWB Inspector with the
+reports the number of files written, the manifest, and the validation results (pynwb, NWB Inspector with the
 DANDI configuration), and says that the files hold metadata only.

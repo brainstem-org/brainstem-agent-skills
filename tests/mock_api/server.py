@@ -559,7 +559,8 @@ def make_handler(store, tokens, log_path):
         def _log(self, method, path, query, body, status):
             if not log_path:
                 return
-            entry = {"method": method, "path": path, "query": query, "body": body, "status": status}
+            entry = {"method": method, "path": path, "query": query, "body": body, "status": status,
+                     "has_authorization": "Authorization" in self.headers}
             with store.lock, open(log_path, "a", encoding="utf-8") as handle:
                 handle.write(json.dumps(entry) + "\n")
 
