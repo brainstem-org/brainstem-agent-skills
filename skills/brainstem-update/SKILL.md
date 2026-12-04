@@ -19,28 +19,37 @@ metadata:
 
 1. **Identify the exact record.** Resolve it by id or by an unambiguous lookup. If several records
    match, list them and ask. Never update "the most likely" record.
-2. **Read its current state** (`GET .../<resource>/<uuid>/`).
+2. **Read its current state** without `include[]` (`GET .../<resource>/<uuid>/`, per
+   `guides/api-guide.md`, so unreadable linked records are not dropped from relation lists).
 3. **Check the change is possible** on the resource page (`resources/<resource>.md`: which fields are
    writable, which are locked) and, for type-specific details, on `schemas/<Family>/<Type>.md`.
    `guides/validation.md` describes how updates behave. A record stores the schema version its details
    were validated against (`*_schema_version`); read its details with that version
-   (`<server>/schemas/<Family>/<Type>/<version>.json`) and build the new details against the current one.
+   (`<server>/schemas/<Family>/<Type>/<version>.json`) and build the new details against the current
+   one. If migrating to the current schema requires new scientific values or changes codes/units not
+   present on the old record, ask the user (never invent defaults) and highlight the migration changes
+   in the plan.
 4. **Build the minimal change.**
    - Send only changed fields.
    - When a list or a JSON payload is replaced as a whole (`guides/validation.md`), start from the
-     current value, change only what was asked, and send the complete value.
+     current value (read without `include[]`), change only what was asked, and send the complete value.
    - Keep values and units exactly as the user gave them.
 5. **Show a before/after change plan** with each changed field's current and new value, and wait for
-   an explicit yes. Deletes and bulk changes (more than 5 records) need an itemised list and a second
-   confirmation that names the count.
-6. **Execute** with PATCH (or DELETE), checking the response. Report 403 as "no permission" and
-   stop; do not retry another way.
-7. **Verify** by re-reading the record and comparing every planned field; report anything that
-   differs, plus the record's id and link.
+   an explicit yes. Deletes and bulk updates (more than 5 records) require an itemised list and a
+   second confirmation naming the count (`references/write-protocol.md`).
+6. **Recheck and execute** with `PATCH` (or `DELETE`), checking the response: before `PATCH`, re-read
+   without `include[]` to confirm affected fields still match the approved plan
+   (`references/write-protocol.md`); on `409`, re-read and re-plan; on `403`, report "no permission"
+   and stop.
+7. **Verify** the outcome (`references/write-protocol.md`): re-read updated records to confirm every
+   planned field (report id and link), or re-read deleted records to confirm `404` (report name and
+   id).
 
 ## Deleting
 
 - Prefer correcting over deleting. Delete only when the user asks for it explicitly.
+- If your active tool does not support deletes (see `guides/client-usage.md`), say so and stop
+  instead of working around it.
 - Before deleting, read the resource page's *Deleting* line: it says which linked records are deleted
   with it and which links block the deletion. List those records in the plan.
 - Deletion cannot be undone through the API.

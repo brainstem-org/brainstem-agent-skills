@@ -98,6 +98,8 @@ class Store:
         for name in self.resources:
             self.records.setdefault(name, {})
         self.public_projects = set(public_projects)
+        # Scenario-specific write responses exercise outcomes the mock does not otherwise model.
+        self.response_overrides = []
         self.lock = threading.Lock()
         self.reverse_fields = self._infer_reverse_fields()
         self.export_jobs = {}  # job id -> (model, record id)
@@ -556,10 +558,13 @@ def make_handler(store, tokens, log_path):
             self.end_headers()
             self.wfile.write(payload)
 
-        def _log(self, method, path, query, body, status):
+        def _log(self, method, path, query, body, status, response=None):
             if not log_path:
                 return
             entry = {"method": method, "path": path, "query": query, "body": body, "status": status}
+            if method in ("POST", "PATCH", "PUT", "DELETE") and isinstance(response, dict):
+                # The grader must recognize returned ids, including pending approval ids.
+                entry["response"] = response
             with store.lock, open(log_path, "a", encoding="utf-8") as handle:
                 handle.write(json.dumps(entry) + "\n")
 
@@ -585,7 +590,7 @@ def make_handler(store, tokens, log_path):
                 self._log(method, parsed.path, query, None, status)
                 return self._send(status, payload, content_type)
             status, response = self._dispatch(method, parsed.path, query, body)
-            self._log(method, parsed.path, query, body, status)
+            self._log(method, parsed.path, query, body, status, response)
             if isinstance(response, RawBody):
                 return self._send(status, response.data, response.content_type)
             self._send(status, response)
@@ -622,6 +627,9 @@ def make_handler(store, tokens, log_path):
                         raise ApiError(403, {"detail": "You do not have permission to perform this action."})
                     if role != "contributor":
                         raise ApiError(403, {"detail": "You do not have permission to perform this action."})
+                    for override in store.response_overrides:
+                        if override["method"] == method and override["path"] == path:
+                            return override["status"], copy.deepcopy(override["body"])
                     data = body.get(info["response_key"], body) if isinstance(body, dict) else {}
                     if method == "POST" and not record_id:
                         return store.write(resource, None, data, partial=False)

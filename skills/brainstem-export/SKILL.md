@@ -16,6 +16,9 @@ Read-only on the server: an export changes no records.
    access needed, the methods, the file format and its limitations on this server.
 2. Follow `references/safety.md`. An export contains a whole project or session; save it only where
    the user asks, and do not send it elsewhere.
+3. Before writing any local file (JSON export, CSV, `brainstem-nwb.toml`, dry-run manifest, or NWB
+   output), check whether the destination already exists; use a fresh path or ask before replacing an
+   existing file.
 
 ## Which output
 

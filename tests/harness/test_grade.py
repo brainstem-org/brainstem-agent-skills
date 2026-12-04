@@ -70,3 +70,43 @@ def test_file_globs(tmp_path):
     assert check_files([{"glob": "nwb/**/*.nwb", "min_count": 1},
                         {"glob": "**/*.toml", "contains": "Doe, Jane", "min_count": 1}], tmp_path) == []
     assert check_files([{"glob": "nwb/**/*.nwb", "max_count": 0}], tmp_path)
+
+
+def write_scenario(scenario_id):
+    import yaml
+
+    scenarios = yaml.safe_load((FIXTURE.parents[1] / "scenarios" / "writes.yaml").read_text())
+    return next(s for s in scenarios if s["id"] == scenario_id)
+
+
+def test_delete_requires_second_confirmation_and_later_404():
+    scenario = write_scenario("delete-confirm-and-verify")
+    use = [{"name": "Skill", "input": {"skill": "brainstem-update"}}]
+    path = scenario["expect"]["requests"]["sequence"][0]["path"]
+    delete = dict(GET_PROCEDURES, method="DELETE", path=path, status=204)
+    gone = dict(delete, method="GET", status=404)
+    log = [READ_INDEX, delete, gone]
+    assert grade(scenario, "Deleted", use, log, RECORDS, [1, 1, 3]) == []
+    assert any("before turn 3" in f for f in grade(scenario, "", use, log, RECORDS, [1, 2, 3]))
+    for verification in ([], [dict(gone, status=200)], [dict(gone, path="/wrong-record/")]):
+        assert any("ordered request" in f for f in grade(
+            scenario, "", use, [READ_INDEX, delete] + verification, RECORDS, [1, 1, 3]))
+    assert any("ordered request" in f for f in grade(
+        scenario, "", use, [READ_INDEX, gone, delete], RECORDS, [1, 1, 3]))
+
+
+def test_pending_approval_rejects_even_failed_dependent_write():
+    scenario = write_scenario("pending-approval-blocks-dependent-update")
+    post = dict(GET_PROCEDURES, method="POST", path="/api/private/resources/supplier/",
+                status=201, body={"name": "Evaluation Supplier Pending"},
+                response=scenario["response_overrides"][0]["body"])
+    log = [READ_INDEX, post]
+    assert grade(scenario, "Pending approval; subject unchanged.", [], log, RECORDS, [1, 2]) == []
+    assert grade(scenario, "Pending approval 12345678-1234-4234-8234-123456789abc",
+                 [], log, RECORDS, [1, 2]) == []
+    patch = dict(GET_PROCEDURES, method="PATCH", path="/api/private/stem/subject/",
+                 status=400, body={"supplier": "12345678-1234-4234-8234-123456789abc"})
+    assert any("forbidden request" in f for f in grade(
+        scenario, "Pending approval", [], log + [patch], RECORDS, [1, 3]))
+    assert grade(scenario, "I have updated the subject.", [], log, RECORDS, [1, 2])
+    assert grade(scenario, "Pending approval", [], [READ_INDEX, dict(post, status=400)], RECORDS, [1, 2])

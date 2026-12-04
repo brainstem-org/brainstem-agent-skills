@@ -27,7 +27,11 @@ If it cannot be installed, say so and offer the JSON export (`guides/export.md`)
 ## 2. Collect what BrainSTEM does not record
 
 NWB and DANDI expect an experimenter, a lab and an institution. BrainSTEM exports do not hold them, and
-the tool never guesses them. Ask the user, then write their answers to a configuration file:
+the tool never guesses them. Before creating a configuration file (for example `brainstem-nwb.toml`),
+explain its path and purpose (a reusable NWB configuration, not a credential file). Check whether it
+already exists: if so, review its settings and offer to reuse it, ask before modifying or replacing it,
+or use a fresh path. Ask for any missing values, save the agreed settings, and pass the chosen path with
+`--config`:
 
 ```toml
 # brainstem-nwb.toml
@@ -54,9 +58,15 @@ ontology terms.
 
 Always pass `--no-device-flow`, so the tool fails instead of waiting for a browser login. It reads the
 token from `BRAINSTEM_API_TOKEN` or the cached login, and the server from `--url` (use the user's
-server, from `BRAINSTEM_API_URL`).
+server, from `BRAINSTEM_API_URL`). MCP authorization does not authenticate `brainstem-nwb` separately:
+for online exports use local authentication (with the disclosure in `references/connection.md`), or
+convert an already downloaded JSON export offline with `--export-file`.
 
 ## 4. Dry run first
+
+Before running the dry run, check whether the output directory or `brainstem-nwb-manifest.json`
+already exists: `--dry-run` writes `brainstem-nwb-manifest.json`, so use a fresh output directory or
+ask before replacing an existing file.
 
 ```bash
 brainstem-nwb export --project <uuid> --output <dir> --config brainstem-nwb.toml --no-device-flow --dry-run --json
@@ -64,9 +74,9 @@ brainstem-nwb export --project <uuid> --output <dir> --config brainstem-nwb.toml
 
 This writes only `brainstem-nwb-manifest.json`. Report to the user: how many sessions and files would be
 written, unit errors (sessions that cannot be exported, with their codes), and warnings by severity.
-Ask before writing the files, and before overwriting an existing output directory. A re-export into a
-directory that already holds NWB files needs `--overwrite` to replace files that changed; unchanged
-files are reported as up to date. Pass it only after the user agrees.
+Ask before writing the NWB files, and before replacing any existing files in the output directory. A
+re-export into a directory that already holds NWB files needs `--overwrite` to replace files that
+changed; unchanged files are reported as up to date. Pass it only after the user agrees.
 
 ## 5. Export
 
@@ -78,7 +88,7 @@ If exit code 2 says the export format is not supported, the server writes a newe
 release reads: tell the user, offer to upgrade (`pip install -U brainstem-nwb`, with their agreement),
 and offer the JSON export meanwhile. Read the summary, then report:
 
-- the output directory and the number of NWB files;
+- the output directory, the number of NWB files and the configuration file path used;
 - sessions not exported, with the reason and the fix the tool's troubleshooting suggests (often a
   missing value in BrainSTEM, such as a session date or a subject link);
 - validation errors and warnings, from `validation-report.txt`;

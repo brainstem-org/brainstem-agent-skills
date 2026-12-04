@@ -53,6 +53,8 @@ Which environments are tested is listed in [COMPATIBILITY.md](COMPATIBILITY.md).
 
 ## Connect to BrainSTEM
 
+### Python client / CLI
+
 1. Install the Python client: `pip install brainstem_python_api_tools` (2.1.0 or later). For NWB
    exports, also `pip install brainstem-nwb`.
 2. Authenticate **in your own terminal**, not through the agent: `brainstem login` (opens the browser;
@@ -61,10 +63,20 @@ Which environments are tested is listed in [COMPATIBILITY.md](COMPATIBILITY.md).
    the agent.
 3. For another server (for example a local development instance): `export BRAINSTEM_API_URL=http://127.0.0.1:8000`.
 
-The agent reads the agent reference without a token; it needs the token only for private records.
-Agents never ask for your password and are instructed never to print or store your token. You can read
-the reference yourself at `<server>/reference/` or with `brainstem reference index.md`, and the JSON
-Schemas of every type and version at `<server>/schemas/`.
+> **Credential safety:** Login caches a token at `~/.config/brainstem/token`; alternatively, use
+> `BRAINSTEM_API_TOKEN`. An agent with file or environment access may read it. These skills prohibit
+> exposing credentials but do not enforce isolation.
+
+### MCP connector (alternative)
+
+MCP connects your assistant directly to BrainSTEM tools. Ask your agent: "Help me configure a
+BrainSTEM MCP connector." It asks before setup changes; you handle browser sign-in and consent.
+See [`guides/client-usage.md`](https://www.brainstem.org/reference/guides/client-usage.md) for setup.
+MCP provides stronger credential separation only if the host keeps tokens outside the agent's reach.
+
+**The agent reference and JSON Schemas are public—no token needed:** `<server>/reference/` (also
+`brainstem reference index.md`) and `<server>/schemas/`. Authentication is needed only for private
+records.
 
 ## Use
 

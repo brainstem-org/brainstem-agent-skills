@@ -50,15 +50,24 @@ reference link the exact version they describe.
 
 ## 3. Credentials for data (never expose them)
 
-Reading or writing records needs a token, except public data under `/api/public/...`. Check that a token
-exists without reading or printing it:
+Reading or writing records needs a token, except public data under `/api/public/...`. If a BrainSTEM
+MCP server is available in this environment, it handles its own authentication (see
+`guides/client-usage.md`); skip the shell token checks below.
+
+Otherwise, check that a token exists without reading or printing it:
 
 ```bash
 [ -n "$BRAINSTEM_API_TOKEN" ] && echo "token in environment"
 test -s ~/.config/brainstem/token && echo "cached token present"
 ```
 
-- Never print, echo, log or paste a token, and never put one in a file you create.
+- Never print, echo, log or paste a token, and never put one in a file you create. Never inspect the
+  token file's contents or print the environment variable; let the client load credentials internally.
+- When guiding local authentication, explain once, before asking the user to log in: browser login
+  saves a token at `~/.config/brainstem/token`, or the client can use `BRAINSTEM_API_TOKEN`. An agent
+  with access to that file or environment may be able to read it. These instructions do not enforce
+  isolation. Offer MCP as an alternative, with stronger separation only when the host keeps credentials
+  outside the agent's accessible environment; do not claim every MCP host does so.
 - Never run `brainstem login` yourself: it opens a browser login meant for the user. If there is no
   token and the task needs private data, ask the user to run `brainstem login` in their own terminal,
   or to create a token at `<server>/private/users/tokens/` and export it as `BRAINSTEM_API_TOKEN`. Then
@@ -70,11 +79,21 @@ test -s ~/.config/brainstem/token && echo "cached token present"
   projects were searched. When the user asks for public data only, send data requests only to
   `/api/public/...`, not to private endpoints, not even to test access.
 
+### Helping the user configure MCP
+
+Only when the user chooses MCP, identify the assistant/client being configured and read
+`guides/client-usage.md` for current setup instructions. Explain the proposed changes and ask before
+installing anything or editing configuration. Perform supported setup steps, or guide the user through
+UI-only steps; leave browser sign-in and consent to the user. Verify that the connector's tools are
+available without inspecting credentials. Installing these skills alone does not configure MCP.
+
 ## 4. Which tool for data
 
 Use the first one available:
 
-1. **A BrainSTEM MCP server**, if the environment lists tools for it.
+1. **A BrainSTEM MCP server**, if the environment lists tools for it (handles its own authentication;
+   check `guides/client-usage.md` for which operations it supports, including reference reads and any
+   write or delete limits).
 2. **The Python client** `brainstem_python_api_tools`
    (`python -c "import importlib.metadata as m; print(m.version('brainstem_python_api_tools'))"`):
 

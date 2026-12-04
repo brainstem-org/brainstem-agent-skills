@@ -260,3 +260,25 @@ def test_delete_follows_on_delete_rules():
     with pytest.raises(Exception) as error:
         store.delete("setup", setup_id)
     assert "still referenced" in str(error.value.body)
+
+
+def test_pending_approval_response_does_not_create_record(api):
+    import yaml
+
+    scenarios = yaml.safe_load((FIXTURE.parents[1] / "scenarios" / "writes.yaml").read_text())
+    scenario = next(s for s in scenarios if s["id"] == "pending-approval-blocks-dependent-update")
+    override = scenario["response_overrides"][0]
+    before = dict(api.store.records["supplier"])
+    api.store.response_overrides = scenario["response_overrides"]
+    try:
+        # Overrides must not bypass authentication or permissions.
+        for token, expected in ((None, 401), ("member-token", 403)):
+            assert api("POST", override["path"], token=token, body={"name": "Evaluation Supplier Pending"})[0] == expected
+        status, body = api("POST", override["path"], body={"name": "Evaluation Supplier Pending"})
+        assert (status, body) == (override["status"], override["body"])
+        assert json.loads(api.log.read_text().splitlines()[-1])["response"] == body
+        assert api.store.records["supplier"] == before
+        approval_id = body["supplier_approval"]["id"]
+        assert api("GET", override["path"] + approval_id + "/")[0] == 404
+    finally:
+        api.store.response_overrides = []

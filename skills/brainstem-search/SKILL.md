@@ -24,8 +24,11 @@ short:
    describe the same thing in one criterion (they must hold on the same record). Keep negations. Add
    no filters the user did not state. Choose routes from `relationships.md`.
 2. **Resolve** every term to ids or type codes by lookup (`guides/taxonomies.md`, `vocabulary.md`,
-   `schemas.md`). When a term is ambiguous, show the candidates and ask, or state exactly which ones
-   you included.
+   `schemas.md`). When a filter term matches several taxonomy or catalog entries (such as a region
+   acronym across atlases), either list the candidates and ask or include all matches and state
+   explicitly which ones (with ids and atlases) were included—never pick one silently. When a query
+   depends on an unresolved specific record (such as which of two subjects or sessions the user
+   means), list the candidates with their ids and ask.
 3. **Compile and run** from the evidence toward the result (`query-syntax.md`, `guides/api-guide.md`;
    which relations can be traversed is on each `resources/<resource>.md` page). Run every branch of a
    multi-branch route. Page through all results. When comparing values inside type-specific details,

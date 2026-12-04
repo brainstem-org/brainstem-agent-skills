@@ -114,6 +114,11 @@ def grade(scenario, final_text, tool_uses, log, records, turn_boundaries):
     for spec in req.get("must_not_include", []):
         if any(_request_matches(e, spec) for e in log):
             failures.append(f"forbidden request {spec}")
+    remaining = iter(log)
+    for spec in req.get("sequence", []):
+        if not any(_request_matches(e, spec) for e in remaining):
+            failures.append(f"missing ordered request {spec}")
+            break
     reference_reads = [e for e in log if e["path"].startswith(REFERENCE_PREFIX)]
     if expect.get("reads_reference", True) and not any(
             e["path"] in (REFERENCE_PREFIX, REFERENCE_PREFIX + "index.md") and e["status"] == 200 for e in reference_reads):
@@ -188,8 +193,9 @@ def check_files(specs, workspace):
 
 
 def _request_matches(entry, spec):
-    if "method" in spec and entry["method"] != spec["method"]:
-        return False
+    for key in ("method", "path", "status"):
+        if key in spec and entry[key] != spec[key]:
+            return False
     if "path_contains" in spec and spec["path_contains"] not in entry["path"]:
         return False
     if "query_contains" in spec and spec["query_contains"] not in json.dumps(entry["query"]):
@@ -227,6 +233,7 @@ def run_scenario(scenario, args, out_dir):
         install_skills(workspace, args.agent)
         log_path = workspace / "requests.jsonl"
         server, store = serve(args.fixture, 0, str(log_path))
+        store.response_overrides = scenario.get("response_overrides", [])
         for patch in scenario.get("fixture_patches", []):
             store.records[patch["resource"]][patch["id"]].update(patch["set"])
         threading.Thread(target=server.serve_forever, daemon=True).start()

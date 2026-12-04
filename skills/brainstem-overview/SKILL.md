@@ -37,7 +37,7 @@ Say plainly when something is not recorded in BrainSTEM, and quote the page you 
 |---|---|
 | find, list, count or compare records | `brainstem-search` |
 | add new records | `brainstem-create` |
-| change, link or fix existing records | `brainstem-update` |
+| change, link, fix or delete existing records | `brainstem-update` |
 | set up a lab or a new project | `brainstem-project-setup` |
 | export a project or session | `brainstem-export` |
 

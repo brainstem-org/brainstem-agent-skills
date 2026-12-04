@@ -63,9 +63,13 @@ change_plan:
 ```
 
 - For updates, show the current value next to the new one for every changed field.
-- **Deletes and bulk changes** (more than 5 records): list every affected record by name and id, say
-  that deletion cannot be undone from the API, and ask for a second, explicit confirmation naming the
-  count ("yes, delete these 3 records").
+- **Deletes** (any count): list every affected record by name and id (plus any linked records that
+  will be deleted with it), state that deletion cannot be undone from the API, and after initial plan
+  approval request a second, explicit confirmation naming the count ("yes, delete these 3 records").
+- **Bulk changes** (more than 5 records): itemise every operation—using plan/step labels and proposed
+  names for new records (which do not have ids yet) and real names and ids for existing records—and
+  after initial plan approval request a second, explicit confirmation naming the count ("yes, create
+  these 6 records", "yes, update these 6 records").
 - **Experimental families** (`rules.md`): label the plan `experimental: true` and say so in one
   sentence.
 - If the user changes anything, show the revised plan and ask again.
@@ -74,15 +78,29 @@ change_plan:
 
 - Run the steps in dependency order (parents before the records that link to them; the order for a
   new project is in `guides/project-setup.md`).
+- Before sending an update (`PATCH`), re-read the target record without `include[]`
+  (`guides/api-guide.md`) and check that the fields you plan to change—especially any replaced list
+  or JSON payload—still match the approved plan. If they changed while approval was pending, stop
+  and show a revised plan instead of overwriting concurrent edits.
 - Check the status code of every response. Stop at the first failure.
-- On failure, report exactly what was created before it (ids) and what was not. Do not retry with
-  altered scientific values. Offer to clean up only what you created, and only with confirmation.
+- On failure (including `400` or `409`), report exactly what was created or changed before it (ids)
+  and what was not. Do not retry with altered values, links or fields, or after a stale-write `409`,
+  without showing a revised plan and getting approval again. Offer to clean up only what you created
+  (noting any auto-created side-effect records the reference describes), following the delete
+  confirmation rules above.
 - A response with an `*_approval` key means an approval request was filed, not that the record exists
-  (`guides/api-guide.md`).
+  (`guides/api-guide.md`). Stop any later steps that depend on that record's id, never pass an
+  approval id as a record id, and report it as a pending approval request rather than a created
+  record.
 
 ## 6. Verify and report
 
-- Re-read every created or changed record by id and compare it with the plan. Report any difference.
-- Report each record's name, id and link, in the form `guides/query-planning.md` gives
-  (`<server>/private/<app>/<resource>/<uuid>/`).
-- Never say a write succeeded without a 2xx response and the re-read.
+- For created or updated records, re-read each record by id and compare every planned field with the
+  plan. Report any difference.
+- For deleted records, confirm a 2xx response on `DELETE` and re-read by id to verify a 404 response
+  (do not try to compare fields).
+- For pending approval requests (`*_approval`), report the pending approval status instead of claiming
+  the record exists.
+- Report each created or updated record's name, id and link, in the form `guides/query-planning.md`
+  gives (`<server>/private/<app>/<resource>/<uuid>/`), and each deleted record's name and id.
+- Never say a write succeeded without a 2xx response and the matching verification re-read.
