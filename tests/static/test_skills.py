@@ -41,11 +41,14 @@ def test_skill_starts_with_connection_and_safety(skill_dir):
 
 def test_mcp_connection_checks_target_before_reference_reads():
     text = (ROOT / "references" / "connection.md").read_text(encoding="utf-8")
-    target_check = text.index("initialize.serverInfo.websiteUrl")
-    assert target_check < text.index('read_reference("index.md")')
-    assert "its target cannot be verified" in text
-    assert "An authenticated MCP connection can still\nbe read-only" in text
-    assert "never silently switch credential paths" in text
+    normalized = " ".join(text.split())
+    target_check = normalized.index("configured endpoint URL")
+    assert target_check < normalized.index('read_reference("index.md")')
+    assert "self-reported metadata" in normalized
+    assert "initialize.serverInfo.websiteUrl" in normalized
+    assert "cannot be verified from the host" in normalized
+    assert "An authenticated MCP connection can still be read-only" in normalized
+    assert "never silently switch credential paths" in normalized
 
 
 def test_mcp_delete_handoff_policy_is_identical():

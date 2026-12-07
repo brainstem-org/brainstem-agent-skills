@@ -13,10 +13,11 @@ that reference.
 - Default: `https://www.brainstem.org`.
 - If `BRAINSTEM_API_URL` is set, use it (for example a local server `http://127.0.0.1:8000`). Ask the
   user if they mention another server.
-- Before using an available MCP connector, verify its configured URL or server identity
-  (`initialize.serverInfo.websiteUrl`) matches this server. A matching data model in `index.md` alone
-  does not establish the target. If the connector points elsewhere or its target cannot be verified,
-  stop and ask, or use an explicitly agreed matching connection.
+- Before using an available MCP connector, verify from the host's configured endpoint URL or a trusted
+  host-provided connector mapping that it points to this server. Neither `index.md` nor a server's
+  self-reported metadata (such as `initialize.serverInfo.websiteUrl`) alone establishes the target. If
+  the connector points elsewhere or its target cannot be verified from the host, stop and ask, or use
+  an explicitly agreed matching connection.
 
 ## 2. Read the agent reference (public, no token)
 
