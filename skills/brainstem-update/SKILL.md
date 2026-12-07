@@ -45,11 +45,21 @@ metadata:
    planned field (report id and link), or re-read deleted records to confirm `404` (report name and
    id).
 
+- **Special update paths**:
+  - **Log entries** (`subjectlog`, `procedurelog`): entries are added, edited or removed through the
+    log's custom entry actions (`resources/subjectlog.md`, `resources/procedurelog.md`; MCP `log_entry`),
+    not by patching `entries`.
+  - **Visibility (`is_public`) and access/membership**: follow the guardrails in
+    `references/write-protocol.md` (over MCP, publishing uses `set_visibility`, and membership writes stay
+    in the web app per `guides/client-usage.md`).
+
 ## Deleting
 
+With MCP, stop and explain that whole-record deletes are intentionally unsupported. Direct the user to
+the BrainSTEM web app, or get explicit user approval before switching to a separate local REST/CLI
+deletion workflow; that workflow still requires the full delete double-confirmation rules.
+
 - Prefer correcting over deleting. Delete only when the user asks for it explicitly.
-- If your active tool does not support deletes (see `guides/client-usage.md`), say so and stop
-  instead of working around it.
 - Before deleting, read the resource page's *Deleting* line: it says which linked records are deleted
   with it and which links block the deletion. List those records in the plan.
 - Deletion cannot be undone through the API.

@@ -20,7 +20,9 @@ Pages named without `references/` are pages of the server's agent reference (`re
     where. A name unique across all of BrainSTEM also covers records you cannot see, so a create can
     still fail with a uniqueness error; report it and ask for another name.
   - unnamed records (procedures, recordings, logs): look for the same parent, type and date, and the
-    same file name or key details. If one exists, ask whether to update it instead.
+    same file name or key details. Include planned records (`include_planned=true`, `query-syntax.md`)
+    when checking for duplicates of sessions, procedures, specimen procedures, breedings or episodes.
+    If one exists, ask whether to update it instead.
 - Never create a taxonomy or catalog entry when an existing one fits (`guides/taxonomies.md`).
 
 ## 3. Find missing information
@@ -31,9 +33,9 @@ Pages named without `references/` are pages of the server's agent reference (`re
 - Ask the user for them. Never invent scientific values (coordinates, doses, dates, sex, species,
   sampling rates, file names) to complete a record. Omit optional fields you do not know.
 - For a type-specific payload, check it against the type's JSON Schema before showing the plan:
-  fetch `<server>/schemas/<Family>/<Type>.json` (public) and validate with a JSON Schema validator if one
-  is available (for example Python `jsonschema`). Fix what it reports with the user; the server
-  validates again on write.
+  fetch `<server>/schemas/<Family>/<Type>.json` (public, or via MCP `get_schema`) and validate with a
+  JSON Schema validator if one is available (for example Python `jsonschema`). Fix what it reports with
+  the user; the server validates again on write.
 
 ## 4. Show a change plan
 
@@ -62,7 +64,16 @@ change_plan:
   missing: []                    # anything still unknown; the plan cannot run until this is empty
 ```
 
-- For updates, show the current value next to the new one for every changed field.
+- For updates, show the current value next to the new one for every changed field. When using MCP,
+  name the MCP tool (`create_record`, `update_record`, `log_entry`, `set_visibility`) instead of a raw
+  HTTP request line.
+- **Making a record public (`is_public: true`)**: never bundle publishing into a generic create or
+  update. Only change visibility when the user explicitly asks; name the record and what becomes public
+  in its own confirmation step (over MCP, use `set_visibility`).
+- **Access and membership writes** (accounts, groups, laboratories, invitations, and `users`/`groups`
+  membership fields): never change access unless the user explicitly asked. Over MCP these writes are
+  refused (`guides/client-usage.md`)—direct the user to the BrainSTEM web app; over REST/Python client,
+  show an itemised confirmation naming every affected user, group and role.
 - **Deletes** (any count): list every affected record by name and id (plus any linked records that
   will be deleted with it), state that deletion cannot be undone from the API, and after initial plan
   approval request a second, explicit confirmation naming the count ("yes, delete these 3 records").

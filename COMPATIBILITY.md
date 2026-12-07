@@ -38,7 +38,7 @@ schemas fetched from www.brainstem.org, the static, mock and contract tests all 
 | Version | Status |
 |---|---|
 | 2.0.0 | works for data on the pre-specimen data model; read the reference with `curl` (see `references/connection.md`); no exports, no specimen routes |
-| 2.1.0 (on PyPI) | adds `agent_reference()` and `brainstem reference <page>` (public, no login), anonymous mode, `export_project()`/`export_session()`, routes for the specimen model. Required for writes and exports |
+| 2.1.0 (on PyPI) | adds `agent_reference()` and `brainstem reference <page>` (public, no login), anonymous mode, `export_project()`/`export_session()`, routes for the specimen model. Required for writes and exports when using the Python client; supported MCP and direct REST operations do not require it |
 
 ## NWB converter
 

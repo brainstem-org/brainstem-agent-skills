@@ -17,7 +17,10 @@ Read-only. Never create, change or delete records in this skill.
 
 ## Method
 
-Follow `guides/query-planning.md` from the agent reference: plan, resolve, compile, verify, report. In
+For "what changed lately" or "what was added this week", use the recent-activity feed
+(`recent-activity.md`; MCP `recent_activity`) instead of scanning resources.
+
+For all other searches, follow `guides/query-planning.md` from the agent reference: plan, resolve, compile, verify, report. In
 short:
 
 1. **Plan.** Name the result resource and write one criterion per requirement. Keep qualifiers that
@@ -26,11 +29,15 @@ short:
 2. **Resolve** every term to ids or type codes by lookup (`guides/taxonomies.md`, `vocabulary.md`,
    `schemas.md`). When a filter term matches several taxonomy or catalog entries (such as a region
    acronym across atlases), either list the candidates and ask or include all matches and state
-   explicitly which ones (with ids and atlases) were included—never pick one silently. When a query
+   explicitly which ones (with ids and atlases) were included—never pick one silently. To expand a broad
+   brain region into its subregions, use the region `descendants` endpoint (`guides/taxonomies.md`; MCP
+   `region_descendants`). When a query
    depends on an unresolved specific record (such as which of two subjects or sessions the user
    means), list the candidates with their ids and ask.
 3. **Compile and run** from the evidence toward the result (`query-syntax.md`, `guides/api-guide.md`;
-   which relations can be traversed is on each `resources/<resource>.md` page). Run every branch of a
+   which relations can be traversed is on each `resources/<resource>.md` page). Lists return performed
+   records by default; pass `include_planned=true` (or filter `status`) when the question covers planned
+   or cancelled records, and state whether they were included. Run every branch of a
    multi-branch route. Page through all results. When comparing values inside type-specific details,
    read each record's details with the schema version it stores (`*_schema_version`, `guides/validation.md`;
    every version is at

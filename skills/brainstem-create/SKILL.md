@@ -34,5 +34,9 @@ metadata:
 6. **Verify** by re-reading each new record, then report names, ids and links (and any pending
    approval requests).
 
+To add an entry to an existing `subjectlog` or `procedurelog`, use its custom entry actions
+(`resources/subjectlog.md`, `resources/procedurelog.md`; MCP `log_entry`), not a generic write to
+`entries`. Follow the same change-plan, confirmation and verification steps.
+
 For several records that belong together (a lab, a project, a series of sessions), use
 `brainstem-project-setup` and its guide `guides/project-setup.md`.

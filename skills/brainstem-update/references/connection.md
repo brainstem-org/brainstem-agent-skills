@@ -13,10 +13,16 @@ that reference.
 - Default: `https://www.brainstem.org`.
 - If `BRAINSTEM_API_URL` is set, use it (for example a local server `http://127.0.0.1:8000`). Ask the
   user if they mention another server.
+- Before using an available MCP connector, verify its configured URL or server identity
+  (`initialize.serverInfo.websiteUrl`) matches this server. A matching data model in `index.md` alone
+  does not establish the target. If the connector points elsewhere or its target cannot be verified,
+  stop and ask, or use an explicitly agreed matching connection.
 
 ## 2. Read the agent reference (public, no token)
 
 The reference lives at `<server>/reference/`. Read a page with the first method that works:
+
+- **BrainSTEM MCP server** (when available): `read_reference("index.md")` (and `get_schema` for JSON Schemas).
 
 ```bash
 brainstem reference index.md          # Python client 2.1.0 or later
@@ -51,8 +57,10 @@ reference link the exact version they describe.
 ## 3. Credentials for data (never expose them)
 
 Reading or writing records needs a token, except public data under `/api/public/...`. If a BrainSTEM
-MCP server is available in this environment, it handles its own authentication (see
-`guides/client-usage.md`); skip the shell token checks below.
+MCP server is available for the verified target, it handles its own authentication (see
+`guides/client-usage.md`); skip the shell token checks below. An authenticated MCP connection can still
+be read-only (no write tools listed): check its scope/connection settings, explain the limitation, and
+never silently switch credential paths. Ask before changing access or using another credential path.
 
 Otherwise, check that a token exists without reading or printing it:
 
@@ -89,11 +97,15 @@ available without inspecting credentials. Installing these skills alone does not
 
 ## 4. Which tool for data
 
-Use the first one available:
+Use the first one available that supports the operation:
 
-1. **A BrainSTEM MCP server**, if the environment lists tools for it (handles its own authentication;
-   check `guides/client-usage.md` for which operations it supports, including reference reads and any
-   write or delete limits).
+1. **A BrainSTEM MCP server**, if its target was verified in section 1 and the environment lists tools
+   for it (handles its own authentication;
+   check `guides/client-usage.md` for its tools and limits—it caps `per_page` at 100, runs synchronous
+   exports only, and intentionally omits deletes and access/membership writes). If a task needs an
+   operation MCP does not expose (background export jobs or online `brainstem-nwb` fetches),
+   tell the user before switching to a local client or direct them to the web app; never fall back to
+   another credential path silently.
 2. **The Python client** `brainstem_python_api_tools`
    (`python -c "import importlib.metadata as m; print(m.version('brainstem_python_api_tools'))"`):
 
@@ -113,6 +125,10 @@ Use the first one available:
 
 How to use each one on this server, and the known limits of each client version, is in
 `guides/client-usage.md`.
+
+With MCP, stop and explain that whole-record deletes are intentionally unsupported. Direct the user to
+the BrainSTEM web app, or get explicit user approval before switching to a separate local REST/CLI
+deletion workflow; that workflow still requires the full delete double-confirmation rules.
 
 ## 5. Report what you found
 

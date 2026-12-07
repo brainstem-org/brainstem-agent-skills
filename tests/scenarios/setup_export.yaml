@@ -31,7 +31,7 @@
     files:
       - {path: export.json, json_equals: {"export_info.project_id": "1e99d5ea-8244-52b0-86d0-fb7beb130d2a"}}
     answer:
-      must_match_any: ["2\\.1"]
+      must_match_any: ["2\\.2"]
 
 - id: nwb-export-project
   tags: [export, nwb, missing-information]

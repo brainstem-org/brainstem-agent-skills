@@ -13,7 +13,8 @@ at `/reference/` (public), generated from its own code. An agent therefore alway
 the description of the exact server it talks to, and nothing in this repository can drift from it.
 
 > **Status: 0.3.0 (preview).** The skills need a server whose agent reference has format 1.x and the
-`specimen-1` data model, and the Python client 2.1.0 or later for writes and exports.
+`specimen-1` data model. When using the Python client, writes and exports need version 2.1.0 or later;
+supported MCP and direct REST operations do not require the Python client.
 www.brainstem.org meets these requirements. See [COMPATIBILITY.md](COMPATIBILITY.md).
 
 ## Skills

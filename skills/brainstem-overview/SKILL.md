@@ -27,7 +27,8 @@ server's code.
 - **Types and their details** (a procedure type, a recording type): `schemas.md`, then
   `schemas/<Family>/<Type>.md`.
 - **Who can see or change what**: `guides/permissions.md`.
-- **How to call the API or the Python client**: `guides/api-guide.md`, `guides/client-usage.md`.
+- **What changed or was added lately**: `recent-activity.md`.
+- **How to call the API, Python client or MCP**: `guides/api-guide.md`, `guides/client-usage.md`.
 
 Say plainly when something is not recorded in BrainSTEM, and quote the page you relied on.
 

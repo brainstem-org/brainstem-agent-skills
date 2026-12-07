@@ -39,6 +39,31 @@ def test_skill_starts_with_connection_and_safety(skill_dir):
     assert "references/safety.md" in body
 
 
+def test_mcp_connection_checks_target_before_reference_reads():
+    text = (ROOT / "references" / "connection.md").read_text(encoding="utf-8")
+    target_check = text.index("initialize.serverInfo.websiteUrl")
+    assert target_check < text.index('read_reference("index.md")')
+    assert "its target cannot be verified" in text
+    assert "An authenticated MCP connection can still\nbe read-only" in text
+    assert "never silently switch credential paths" in text
+
+
+def test_mcp_delete_handoff_policy_is_identical():
+    connection = (ROOT / "references" / "connection.md").read_text(encoding="utf-8")
+    update = (ROOT / "skills" / "brainstem-update" / "SKILL.md").read_text(encoding="utf-8")
+    policy = next(paragraph for paragraph in connection.split("\n\n") if paragraph.startswith("With MCP, stop"))
+    assert policy in update
+    assert "explicit user approval" in policy
+    assert "delete double-confirmation" in policy
+
+
+def test_create_and_update_route_log_entries_to_their_actions():
+    for name in ("brainstem-create", "brainstem-update"):
+        text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+        assert "MCP `log_entry`" in text
+        assert "resources/subjectlog.md" in text and "resources/procedurelog.md" in text
+
+
 def test_every_skill_is_in_the_manifest():
     import json
 
