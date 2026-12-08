@@ -98,7 +98,8 @@ change_plan:
   and what was not. Do not retry with altered values, links or fields, or after a stale-write `409`,
   without showing a revised plan and getting approval again. Offer to clean up only what you created
   (noting any auto-created side-effect records the reference describes), following the delete
-  confirmation rules above.
+  confirmation rules above. Over MCP, which cannot delete, list those records with ids and links so
+  the user can remove them in the BrainSTEM web app.
 - A response with an `*_approval` key means an approval request was filed, not that the record exists
   (`guides/api-guide.md`). Stop any later steps that depend on that record's id, never pass an
   approval id as a record id, and report it as a pending approval request rather than a created

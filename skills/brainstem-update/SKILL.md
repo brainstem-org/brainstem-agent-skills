@@ -55,9 +55,10 @@ metadata:
 
 ## Deleting
 
-With MCP, stop and explain that whole-record deletes are intentionally unsupported. Direct the user to
-the BrainSTEM web app, or get explicit user approval before switching to a separate local REST/CLI
-deletion workflow; that workflow still requires the full delete double-confirmation rules.
+With MCP, stop and explain that whole-record deletes are intentionally unsupported, and direct the user to
+the BrainSTEM web app. Do not offer or switch to a local REST/CLI client to delete in a session that
+uses MCP, even if the user approves. Deletes are available only in sessions that already work through
+the user's own token (Python client, CLI or plain HTTPS), under the full delete double-confirmation rules.
 
 - Prefer correcting over deleting. Delete only when the user asks for it explicitly.
 - Before deleting, read the resource page's *Deleting* line: it says which linked records are deleted

@@ -56,8 +56,11 @@ def test_mcp_delete_handoff_policy_is_identical():
     update = (ROOT / "skills" / "brainstem-update" / "SKILL.md").read_text(encoding="utf-8")
     policy = next(paragraph for paragraph in connection.split("\n\n") if paragraph.startswith("With MCP, stop"))
     assert policy in update
-    assert "explicit user approval" in policy
-    assert "delete double-confirmation" in policy
+    normalized = " ".join(policy.split())
+    assert "direct the user to the BrainSTEM web app" in normalized
+    assert "Do not offer or switch to a local REST/CLI client" in normalized
+    assert "explicit user approval" not in normalized
+    assert "delete double-confirmation" in normalized
 
 
 def test_create_and_update_route_log_entries_to_their_actions():
