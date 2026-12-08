@@ -106,7 +106,10 @@ Use the first one available that supports the operation:
    exports only, and intentionally omits deletes and access/membership writes). If a task needs an
    operation MCP does not expose (background export jobs or online `brainstem-nwb` fetches),
    tell the user before switching to a local client or direct them to the web app; never fall back to
-   another credential path silently.
+   another credential path silently. The MCP sign-in does not carry over to a local client
+   (`guides/client-usage.md`): check for a local token as in section 3 and, if there is none, ask the
+   user to run `brainstem login` in their own terminal. Never try to read or reuse the MCP connection's
+   own token.
 2. **The Python client** `brainstem_python_api_tools`
    (`python -c "import importlib.metadata as m; print(m.version('brainstem_python_api_tools'))"`):
 
