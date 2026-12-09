@@ -39,28 +39,67 @@ def test_skill_starts_with_connection_and_safety(skill_dir):
     assert "references/safety.md" in body
 
 
+def _connection():
+    return " ".join((ROOT / "references" / "connection.md").read_text(encoding="utf-8").split())
+
+
+def _own_sources():
+    """Skill and behavior files as written here, without the vendored copies under skills/*/references/."""
+    files = list((ROOT / "references").glob("*.md")) + [p / "SKILL.md" for p in skill_dirs()]
+    return {path: " ".join(path.read_text(encoding="utf-8").split()) for path in files}
+
+
 def test_mcp_connection_checks_target_before_reference_reads():
-    text = (ROOT / "references" / "connection.md").read_text(encoding="utf-8")
-    normalized = " ".join(text.split())
+    normalized = _connection()
     target_check = normalized.index("configured endpoint URL")
     assert target_check < normalized.index('read_reference("index.md")')
     assert "self-reported metadata" in normalized
     assert "initialize.serverInfo.websiteUrl" in normalized
     assert "cannot be verified from the host" in normalized
-    assert "An authenticated MCP connection can still be read-only" in normalized
-    assert "never silently switch credential paths" in normalized
 
 
-def test_mcp_delete_handoff_policy_is_identical():
-    connection = (ROOT / "references" / "connection.md").read_text(encoding="utf-8")
-    update = (ROOT / "skills" / "brainstem-update" / "SKILL.md").read_text(encoding="utf-8")
-    policy = next(paragraph for paragraph in connection.split("\n\n") if paragraph.startswith("With MCP, stop"))
-    assert policy in update
-    normalized = " ".join(policy.split())
+def test_connection_separates_the_two_credentials():
+    normalized = _connection()
+    assert "| | MCP sign-in | Personal token |" in normalized
+    assert "Neither stands in for the other." in normalized
+    assert "needs a personal token and does not need MCP" in normalized
+    assert "Never try to read or reuse the MCP connection's token." in normalized
+    assert "which credential it runs on (the MCP sign-in or a personal token)" in normalized
+
+
+def test_user_chosen_route_comes_before_the_default_order():
+    normalized = _connection()
+    choice = normalized.index("If the user, unprompted, names a route")
+    default = normalized.index("Otherwise use the first one available")
+    assert choice < default
+    assert "A local route needs the token check below to pass first." in normalized
+    assert "Keep the whole task on that route" in normalized
+
+
+def test_route_limits_never_switch_silently():
+    normalized = _connection()
+    assert "Never change route or credential silently." in normalized
+    assert "**A read-only MCP connection** (no write tools listed)" in normalized
+    assert "Continue on a local route only if they agree and the token check below passes" in normalized
+    assert "**Deletes, and access or membership changes, over MCP**: intentionally not offered." in normalized
     assert "direct the user to the BrainSTEM web app" in normalized
-    assert "Do not offer or switch to a local REST/CLI client" in normalized
-    assert "explicit user approval" not in normalized
-    assert "delete double-confirmation" in normalized
+    assert "Do not offer, suggest or start a switch to a local route" in normalized
+    assert "approval of a switch you raised does not count" in normalized
+    assert "only on a local route the user asked for unprompted" in normalized
+
+
+def test_route_policy_is_stated_once_and_cited_elsewhere():
+    connection = ROOT / "references" / "connection.md"
+    for phrase in ("Do not offer, suggest or start a switch", "Never change route or credential silently",
+                   "Neither stands in for the other"):
+        holders = [path for path, text in _own_sources().items() if phrase in text]
+        assert holders == [connection], (phrase, holders)
+    sources = _own_sources()
+    for cite_from in (ROOT / "skills" / "brainstem-update" / "SKILL.md",
+                      ROOT / "skills" / "brainstem-export" / "SKILL.md",
+                      ROOT / "references" / "write-protocol.md",
+                      ROOT / "references" / "nwb-export.md"):
+        assert "`references/connection.md`, section 3" in sources[cite_from], cite_from
 
 
 def test_create_and_update_route_log_entries_to_their_actions():

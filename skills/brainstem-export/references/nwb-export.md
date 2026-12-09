@@ -58,9 +58,9 @@ ontology terms.
 
 Always pass `--no-device-flow`, so the tool fails instead of waiting for a browser login. It reads the
 token from `BRAINSTEM_API_TOKEN` or the cached login, and the server from `--url` (use the user's
-server, from `BRAINSTEM_API_URL`). MCP authorization does not authenticate `brainstem-nwb` separately:
-for online exports use local authentication (with the disclosure in `references/connection.md`), or
-convert an already downloaded JSON export offline with `--export-file`.
+server, from `BRAINSTEM_API_URL`). `brainstem-nwb` uses a personal token, never the MCP sign-in
+(`references/connection.md`, section 3): for online exports follow that section, or convert an already
+downloaded JSON export offline with `--export-file`.
 
 ## 4. Dry run first
 

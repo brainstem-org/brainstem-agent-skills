@@ -50,15 +50,13 @@ metadata:
     log's custom entry actions (`resources/subjectlog.md`, `resources/procedurelog.md`; MCP `log_entry`),
     not by patching `entries`.
   - **Visibility (`is_public`) and access/membership**: follow the guardrails in
-    `references/write-protocol.md` (over MCP, publishing uses `set_visibility`, and membership writes stay
-    in the web app per `guides/client-usage.md`).
+    `references/write-protocol.md` (over MCP, publishing uses `set_visibility`; for access and
+    membership changes see `references/connection.md`, section 3).
 
 ## Deleting
 
-With MCP, stop and explain that whole-record deletes are intentionally unsupported, and direct the user to
-the BrainSTEM web app. Do not offer or switch to a local REST/CLI client to delete in a session that
-uses MCP, even if the user approves. Deletes are available only in sessions that already work through
-the user's own token (Python client, CLI or plain HTTPS), under the full delete double-confirmation rules.
+Whether a delete is possible depends on the route the task runs on: follow
+`references/connection.md`, section 3 (*When the route cannot do the operation*).
 
 - Prefer correcting over deleting. Delete only when the user asks for it explicitly.
 - Before deleting, read the resource page's *Deleting* line: it says which linked records are deleted

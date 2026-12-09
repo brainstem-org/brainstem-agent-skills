@@ -32,9 +32,9 @@ Read-only on the server: an export changes no records.
 
 1. **Identify the project or session** by name or id; ask if several match.
 2. **Choose the method** the guide recommends for its size (direct, or a background job for large ones).
-   Over MCP, `export_record` is synchronous and size-limited (`guides/client-usage.md`): for large
-   exports or a complete JSON file on disk (including for `brainstem-nwb --export-file`), use the Python
-   client/CLI, a background job, or download from BrainSTEM's web page.
+   Over MCP, `export_record` is synchronous and size-limited (`guides/client-usage.md`). A large
+   export, or a complete JSON file on disk (including for `brainstem-nwb --export-file`), needs a local
+   route or a download from BrainSTEM's web page: follow `references/connection.md`, section 3.
 3. **Run it** and check the result against the guide: format version, and record counts that add up.
 4. **Save** the JSON where the user asked. Do not print the whole file into the conversation.
 5. **Report** the file path, format version, record counts per model, and the limitations the guide

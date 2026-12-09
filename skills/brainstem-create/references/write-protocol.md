@@ -71,10 +71,11 @@ change_plan:
   update. Only change visibility when the user explicitly asks; name the record and what becomes public
   in its own confirmation step (over MCP, use `set_visibility`).
 - **Access and membership writes** (accounts, groups, laboratories, invitations, and `users`/`groups`
-  membership fields): never change access unless the user explicitly asked. Over MCP these writes are
-  refused (`guides/client-usage.md`)—direct the user to the BrainSTEM web app; over REST/Python client,
-  show an itemised confirmation naming every affected user, group and role.
-- **Deletes** (any count): list every affected record by name and id (plus any linked records that
+  membership fields): never change access unless the user explicitly asked. Whether the route allows
+  them is in `references/connection.md`, section 3. Where it does, show an itemised confirmation naming
+  every affected user, group and role.
+- **Deletes** (any count; whether the route allows them is in `references/connection.md`, section 3):
+  list every affected record by name and id (plus any linked records that
   will be deleted with it), state that deletion cannot be undone from the API, and after initial plan
   approval request a second, explicit confirmation naming the count ("yes, delete these 3 records").
 - **Bulk changes** (more than 5 records): itemise every operation—using plan/step labels and proposed
@@ -98,7 +99,7 @@ change_plan:
   and what was not. Do not retry with altered values, links or fields, or after a stale-write `409`,
   without showing a revised plan and getting approval again. Offer to clean up only what you created
   (noting any auto-created side-effect records the reference describes), following the delete
-  confirmation rules above. Over MCP, which cannot delete, list those records with ids and links so
+  confirmation rules above. On a route that cannot delete, list those records with ids and links so
   the user can remove them in the BrainSTEM web app.
 - A response with an `*_approval` key means an approval request was filed, not that the record exists
   (`guides/api-guide.md`). Stop any later steps that depend on that record's id, never pass an

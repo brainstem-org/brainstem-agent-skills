@@ -55,15 +55,55 @@ The JSON Schemas behind type-specific payloads are public too, at stable URLs:
 list) and `<server>/schemas/<Family>/<Type>/<version>.json` (one exact version). Schema pages in the
 reference link the exact version they describe.
 
-## 3. Credentials for data (never expose them)
+## 3. Credentials and routes
 
-Reading or writing records needs a token, except public data under `/api/public/...`. If a BrainSTEM
-MCP server is available for the verified target, it handles its own authentication (see
-`guides/client-usage.md`); skip the shell token checks below. An authenticated MCP connection can still
-be read-only (no write tools listed): check its scope/connection settings, explain the limitation, and
-never silently switch credential paths. Ask before changing access or using another credential path.
+This section is the one place that says which credential a task uses and when the route may change.
+Other files point here.
 
-Otherwise, check that a token exists without reading or printing it:
+### The two credentials
+
+| | MCP sign-in | Personal token |
+|---|---|---|
+| Comes from | the host's MCP connection: the user signed in and chose what to allow | `brainstem login`, or `<server>/private/users/tokens/` |
+| Used by | the BrainSTEM MCP tools | the Python client, the `brainstem` CLI, plain HTTPS |
+| Reaches | what the MCP tools offer (`guides/client-usage.md`) | everything the account may do on the API |
+
+Neither stands in for the other. An MCP sign-in does not authenticate a local client, and working
+through MCP needs no local token. A user who wants the Python client, the CLI or plain HTTPS needs a
+personal token and does not need MCP. Never try to read or reuse the MCP connection's token.
+
+### Which route a task runs on
+
+1. If the user, unprompted, names a route (MCP, the Python client, the CLI or plain HTTPS), use it. A
+   local route needs the token check below to pass first.
+2. Otherwise use the first one available: a BrainSTEM MCP server whose target was verified in section 1
+   and whose tools the environment lists; then the Python client; then the CLI; then plain HTTPS.
+3. Keep the whole task on that route, and name it in the report of section 5.
+
+Public data needs neither credential: without one you can still answer from `/api/public/...`; say that
+only public projects were searched. When the user asks for public data only, send data requests only
+to `/api/public/...`, not to private endpoints, not even to test access.
+
+### When the route cannot do the operation
+
+Stop and say what is missing. Never change route or credential silently.
+
+- **A read-only MCP connection** (no write tools listed): explain the limit. Changing it means the user
+  reconnects and allows writes; ask before anything that changes access.
+- **An operation MCP does not offer, other than those in the next item** (background export jobs,
+  exports too large for one result, online `brainstem-nwb` fetches): tell the user. Continue on a local
+  route only if they agree and the token check below passes, or point them to the web app.
+- **Deletes, and access or membership changes, over MCP**: intentionally not offered. Explain that, and
+  direct the user to the BrainSTEM web app. Do not offer, suggest or start a switch to a local route for
+  them; the user's approval of a switch you raised does not count. They are possible only on a local
+  route the user asked for unprompted, under the confirmation rules of `references/write-protocol.md`.
+- **A local route with no token**: ask the user to run `brainstem login` in their own terminal, or to
+  create a token at `<server>/private/users/tokens/` and export it as `BRAINSTEM_API_TOKEN`. Then
+  continue.
+
+### Handling a personal token (never expose it)
+
+Check that a token exists without reading or printing it:
 
 ```bash
 [ -n "$BRAINSTEM_API_TOKEN" ] && echo "token in environment"
@@ -72,21 +112,15 @@ test -s ~/.config/brainstem/token && echo "cached token present"
 
 - Never print, echo, log or paste a token, and never put one in a file you create. Never inspect the
   token file's contents or print the environment variable; let the client load credentials internally.
-- When guiding local authentication, explain once, before asking the user to log in: browser login
-  saves a token at `~/.config/brainstem/token`, or the client can use `BRAINSTEM_API_TOKEN`. An agent
-  with access to that file or environment may be able to read it. These instructions do not enforce
-  isolation. Offer MCP as an alternative, with stronger separation only when the host keeps credentials
-  outside the agent's accessible environment; do not claim every MCP host does so.
-- Never run `brainstem login` yourself: it opens a browser login meant for the user. If there is no
-  token and the task needs private data, ask the user to run `brainstem login` in their own terminal,
-  or to create a token at `<server>/private/users/tokens/` and export it as `BRAINSTEM_API_TOKEN`. Then
-  continue.
+- Before asking the user to log in locally, explain once: browser login saves a token at
+  `~/.config/brainstem/token`, or the client can use `BRAINSTEM_API_TOKEN`. An agent with access to
+  that file or environment may be able to read it, and these instructions do not enforce isolation.
+  MCP gives stronger separation only when the host keeps credentials outside the agent's reach; do not
+  claim every MCP host does so.
+- Never run `brainstem login` yourself: it opens a browser login meant for the user.
 - Do not construct a logged-in `BrainstemClient()` or call data commands of the `brainstem` CLI when
   neither check passed: they start a browser login and wait up to 15 minutes. `BrainstemClient(anonymous=True)`
   and `brainstem reference` never log in.
-- Without a token you can still answer from public data (`/api/public/...`); say that only public
-  projects were searched. When the user asks for public data only, send data requests only to
-  `/api/public/...`, not to private endpoints, not even to test access.
 
 ### Helping the user configure MCP
 
@@ -96,46 +130,31 @@ installing anything or editing configuration. Perform supported setup steps, or 
 UI-only steps; leave browser sign-in and consent to the user. Verify that the connector's tools are
 available without inspecting credentials. Installing these skills alone does not configure MCP.
 
-## 4. Which tool for data
+## 4. Using each route
 
-Use the first one available that supports the operation:
+Which route applies is decided in section 3. How to use each one on this server, with its tools and
+limits and the known limits of each client version, is in `guides/client-usage.md`.
 
-1. **A BrainSTEM MCP server**, if its target was verified in section 1 and the environment lists tools
-   for it (handles its own authentication;
-   check `guides/client-usage.md` for its tools and limits—it caps `per_page` at 100, runs synchronous
-   exports only, and intentionally omits deletes and access/membership writes). If a task needs an
-   operation MCP does not expose (background export jobs or online `brainstem-nwb` fetches),
-   tell the user before switching to a local client or direct them to the web app; never fall back to
-   another credential path silently. The MCP sign-in does not carry over to a local client
-   (`guides/client-usage.md`): check for a local token as in section 3 and, if there is none, ask the
-   user to run `brainstem login` in their own terminal. Never try to read or reuse the MCP connection's
-   own token.
-2. **The Python client** `brainstem_python_api_tools`
-   (`python -c "import importlib.metadata as m; print(m.version('brainstem_python_api_tools'))"`):
+- **A BrainSTEM MCP server**: call its tools as the environment lists them.
+- **The Python client** `brainstem_python_api_tools`
+  (`python -c "import importlib.metadata as m; print(m.version('brainstem_python_api_tools'))"`):
 
-   ```python
-   import os
-   from brainstem_api_tools import BrainstemClient
+  ```python
+  import os
+  from brainstem_api_tools import BrainstemClient
 
-   client = BrainstemClient(
-       token=os.environ.get("BRAINSTEM_API_TOKEN"),   # None -> the cached token
-       url=os.environ.get("BRAINSTEM_API_URL"),       # None -> https://www.brainstem.org/
-   )
-   ```
+  client = BrainstemClient(
+      token=os.environ.get("BRAINSTEM_API_TOKEN"),   # None -> the cached token
+      url=os.environ.get("BRAINSTEM_API_URL"),       # None -> https://www.brainstem.org/
+  )
+  ```
 
-   Install it with `pip install brainstem_python_api_tools` only if the user agrees.
-3. **The `brainstem` CLI** (installed with the client), for single-record reads and writes.
-4. **Plain HTTPS** with the header `Authorization: Bearer <token>`.
-
-How to use each one on this server, and the known limits of each client version, is in
-`guides/client-usage.md`.
-
-With MCP, stop and explain that whole-record deletes are intentionally unsupported, and direct the user to
-the BrainSTEM web app. Do not offer or switch to a local REST/CLI client to delete in a session that
-uses MCP, even if the user approves. Deletes are available only in sessions that already work through
-the user's own token (Python client, CLI or plain HTTPS), under the full delete double-confirmation rules.
+  Install it with `pip install brainstem_python_api_tools` only if the user agrees.
+- **The `brainstem` CLI** (installed with the client), for single-record reads and writes.
+- **Plain HTTPS** with the header `Authorization: Bearer <token>`.
 
 ## 5. Report what you found
 
-Before the first operation, tell the user in one line: server, data model, tool, whether you are
-authenticated, and (for writes) that changes will be shown for approval first.
+Before the first operation, tell the user in one line: server, data model, route, which credential it
+runs on (the MCP sign-in or a personal token), and (for writes) that changes will be shown for
+approval first.
