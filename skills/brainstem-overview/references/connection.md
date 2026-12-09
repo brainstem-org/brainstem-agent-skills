@@ -74,7 +74,12 @@ test -s ~/.config/brainstem/token && echo "cached token present"
 
 Use the first one available:
 
-1. **A BrainSTEM MCP server**, if the environment lists tools for it.
+1. **A BrainSTEM MCP server**, if the environment lists tools for it (the Claude Code plugin brings one). It
+   needs no token: the user signs in to it. If its tools answer that an account is needed, ask the user
+   to sign in to the BrainSTEM server in the client (`/mcp` in Claude Code) instead of treating private
+   data as unreachable. If it offers no `create_record`, the user connected it read-only; ask them to
+   connect again and allow changes when a write is wanted. It cannot delete records or save files: use
+   the next tool for deletions and for exports written to disk.
 2. **The Python client** `brainstem_python_api_tools`
    (`python -c "import importlib.metadata as m; print(m.version('brainstem_python_api_tools'))"`):
 

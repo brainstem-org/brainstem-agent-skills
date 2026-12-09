@@ -55,6 +55,7 @@ Only environments that ran the evaluation suite (`tests/harness/run.py`) are lis
 |---|---|---|
 | Claude Code 2.1.296, model `claude-opus-5-5` | tested | 2026-10-16: 20/20 scenarios passed in one full run (search 8, create/update/safety 8, setup 1, JSON export 1, NWB export 2) against the mock API serving the public reference, the schema URLs, the demo lab and its real export |
 | Claude Code plugin install (`/plugin marketplace add`) | install tested | 2026-11-08, Claude Code 2.1.318: `marketplace add brainstem-org/brainstem-agent-skills` and `plugin install brainstem@brainstem` from GitHub install version 0.3.0 with all six skills and their references |
+| Claude Code plugin with its MCP server | load tested | 2026-12-09, Claude Code 2.1.339: `claude plugin validate .` lists `mcpServers: brainstem http`, and `claude --plugin-dir . mcp list` shows `plugin:brainstem:brainstem` at `https://www.brainstem.org/mcp` ("Needs authentication") and at `BRAINSTEM_API_URL` when it is set. The sign-in and the scenarios were not run through it |
 | OpenAI Codex | not tested | skills follow the Agent Skills format Codex reads from `.agents/skills/` |
 | Other Agent Skills environments | not tested | |
 
