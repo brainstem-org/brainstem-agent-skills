@@ -38,6 +38,13 @@ www.brainstem.org meets these requirements. See [COMPATIBILITY.md](COMPATIBILITY
 
 Skills then appear as `/brainstem:brainstem-search` and so on, and load automatically when relevant.
 
+The plugin also connects Claude Code to the BrainSTEM MCP server (`https://www.brainstem.org/mcp`). Run
+`/mcp`, choose `plugin:brainstem:brainstem` and sign in: BrainSTEM opens in the browser (two-factor
+authentication applies) and asks what to allow. Reading is always allowed; creating and changing records is
+an option that is off by default. There is no token to copy, and the connection is listed, and can be
+ended, on your [token page](https://www.brainstem.org/private/users/tokens/). If you already use BrainSTEM
+through a claude.ai connector or `claude mcp add` with the same address, Claude Code connects once.
+
 **Copying the skill folders** (Claude Code personal or project skills, Codex, other environments that
 read `<skill>/SKILL.md` folders):
 
@@ -53,13 +60,20 @@ Which environments are tested is listed in [COMPATIBILITY.md](COMPATIBILITY.md).
 
 ## Connect to BrainSTEM
 
+With the Claude Code plugin, signing in through `/mcp` (above) is enough to search, create and update
+records. The MCP server cannot delete records or write files, so the steps below are still needed for
+deletions, for exports saved to disk and for NWB conversion, and they are the only connection for agents
+that installed the skill folders.
+
 1. Install the Python client: `pip install brainstem_python_api_tools` (2.1.0 or later). For NWB
    exports, also `pip install brainstem-nwb`.
 2. Authenticate **in your own terminal**, not through the agent: `brainstem login` (opens the browser;
    supports two-factor authentication). Or create a token at
    <https://www.brainstem.org/private/users/tokens/> and `export BRAINSTEM_API_TOKEN=...` before starting
    the agent.
-3. For another server (for example a local development instance): `export BRAINSTEM_API_URL=http://127.0.0.1:8000`.
+3. For another server (for example a local development instance): `export BRAINSTEM_API_URL=http://127.0.0.1:8000`
+   (no trailing slash). The plugin's MCP connection follows the same variable; leave it unset, not empty,
+   for www.brainstem.org.
 
 The agent reads the agent reference without a token; it needs the token only for private records.
 Agents never ask for your password and are instructed never to print or store your token. You can read
