@@ -135,7 +135,10 @@ available without inspecting credentials. Installing these skills alone does not
 Which route applies is decided in section 3. How to use each one on this server, with its tools and
 limits and the known limits of each client version, is in `guides/client-usage.md`.
 
-- **A BrainSTEM MCP server**: call its tools as the environment lists them.
+- **A BrainSTEM MCP server** (the Claude Code plugin brings one): call its tools as the environment lists
+  them. It needs no token: the user signs in to it. If its tools answer that an account is needed, ask
+  the user to sign in to the BrainSTEM server in the client (`/mcp` in Claude Code) instead of treating
+  private data as unreachable. What to do when it is read-only or cannot do an operation is in section 3.
 - **The Python client** `brainstem_python_api_tools`
   (`python -c "import importlib.metadata as m; print(m.version('brainstem_python_api_tools'))"`):
 
