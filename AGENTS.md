@@ -11,8 +11,8 @@ every type and version are public at `/schemas/`.
 - `skills/<name>/SKILL.md`: the skills. Each skill's `references/` folder is a copy made by
   `tools/vendor_references.py`; never edit it.
 - `references/`: the behavior files shared by the skills (`connection.md`, `safety.md`,
-  `write-protocol.md`, `nwb-export.md`). `nwb-export.md` describes how to drive the `brainstem-nwb`
-  converter; its options come from `brainstem-nwb --help`, not from this repository.
+  `write-protocol.md`, `import-protocol.md`, `nwb-export.md`). `nwb-export.md` describes how to drive the
+  `brainstem-nwb` converter; its options come from `brainstem-nwb --help`, not from this repository.
 - `tests/fixtures/agent_reference.json` and `tests/fixtures/schemas.json.gz`: a server's agent reference and
   public schema URLs, used by the mock API and the static tests. They belong to BrainSTEM and must not be
   committed (`.gitignore`); download them with `tools/fetch_fixtures.py <server url>` before running the

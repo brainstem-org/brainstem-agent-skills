@@ -24,6 +24,7 @@ www.brainstem.org meets these requirements. See [COMPATIBILITY.md](COMPATIBILITY
 | `brainstem-overview` | learn how BrainSTEM organizes data, where something is recorded, how permissions work |
 | `brainstem-search` | find, list and compare records by species, brain region, probe, acquisition type, procedure, behavior, date or numeric parameters (read-only) |
 | `brainstem-create` | add projects, subjects, sessions, procedures, recordings, interfaces, materials, specimens and logs |
+| `brainstem-import` | import a spreadsheet, CSV or other table of records: map its columns, check every row, create the records in resumable batches |
 | `brainstem-update` | correct, link, tag or delete existing records safely |
 | `brainstem-project-setup` | onboard a lab or set up a new project, reusing existing resources |
 | `brainstem-export` | export a project or session as JSON, or convert it to NWB files with [`brainstem-nwb`](https://github.com/brainstem-org/brainstem-nwb) |
@@ -63,8 +64,9 @@ Which environments are tested is listed in [COMPATIBILITY.md](COMPATIBILITY.md).
 
 With the Claude Code plugin, signing in through `/mcp` (above) is enough to search, create and update
 records; what the connection may do beyond that depends on the access you allowed when signing in. The MCP
-server cannot write files, so the steps below are still needed for exports saved to disk and for NWB
-conversion, and they are the only connection for agents that installed the skill folders.
+server cannot write files or import a table, so the steps below are still needed for exports saved to
+disk, NWB conversion and importing a table of records, and they are the only connection for agents that
+installed the skill folders.
 
 ### Python client / CLI
 

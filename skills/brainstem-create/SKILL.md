@@ -39,4 +39,5 @@ To add an entry to an existing `subjectlog` or `procedurelog`, use its custom en
 `entries`. Follow the same change-plan, confirmation and verification steps.
 
 For several records that belong together (a lab, a project, a series of sessions), use
-`brainstem-project-setup` and its guide `guides/project-setup.md`.
+`brainstem-project-setup` and its guide `guides/project-setup.md`. For the rows of a table (a spreadsheet,
+a CSV, another system's export), use `brainstem-import`.

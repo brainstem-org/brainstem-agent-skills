@@ -66,7 +66,7 @@ Other files point here.
 |---|---|---|
 | Comes from | the host's MCP connection: the user signed in and chose what to allow | `brainstem login`, or `<server>/private/users/tokens/` |
 | Used by | the BrainSTEM MCP tools | the Python client, the `brainstem` CLI, plain HTTPS |
-| Reaches | what the MCP tools offer (`guides/client-usage.md`) | everything the account may do on the API |
+| Reaches | what the MCP tools offer, within the connection's access level (`guides/client-usage.md`) | the REST API within the token's access level (`guides/client-usage.md`) |
 
 Neither stands in for the other. An MCP sign-in does not authenticate a local client, and working
 through MCP needs no local token. A user who wants the Python client, the CLI or plain HTTPS needs a
@@ -84,19 +84,22 @@ Public data needs neither credential: without one you can still answer from `/ap
 only public projects were searched. When the user asks for public data only, send data requests only
 to `/api/public/...`, not to private endpoints, not even to test access.
 
-### When the route cannot do the operation
+### When the route or token cannot do the operation
 
 Stop and say what is missing. Never change route or credential silently.
 
-- **A read-only MCP connection** (no write tools listed): explain the limit. Changing it means the user
-  reconnects and allows writes; ask before anything that changes access.
-- **An operation MCP does not offer, other than those in the next item** (background export jobs,
-  exports too large for one result, online `brainstem-nwb` fetches): tell the user. Continue on a local
-  route only if they agree and the token check below passes, or point them to the web app.
-- **Deletes, and access or membership changes, over MCP**: intentionally not offered. Explain that, and
-  direct the user to the BrainSTEM web app. Do not offer, suggest or start a switch to a local route for
-  them; the user's approval of a switch you raised does not count. They are possible only on a local
-  route the user asked for unprompted, under the confirmation rules of `references/write-protocol.md`.
+- **A read-only connection or token** (no write access; on MCP, no write tools listed): explain the limit.
+  Changing it means the user reconnects or creates a token with write access (`guides/client-usage.md`);
+  ask before anything that changes access.
+- **An operation MCP does not offer** (background export jobs, exports too large for one result, online
+  `brainstem-nwb` fetches, importing a table of records): tell the user. Continue on a local route only
+  if they agree and the token check below passes, or point them to the web app.
+- **An operation beyond the token's access level** (for example deleting records, removing log entries,
+  making a record public, or changing access or membership without full access, or an administrator-only
+  action; see `guides/client-usage.md`): explain what access level or web-app role is required, and
+  direct the user to the BrainSTEM web app or to reconnect/issue a token with the required access
+  themselves. Do not offer, suggest or start a switch to another route or credential for them; the user's
+  approval of a switch you raised does not count.
 - **A local route with no token**: ask the user to run `brainstem login` in their own terminal, or to
   create a token at `<server>/private/users/tokens/` and export it as `BRAINSTEM_API_TOKEN`. Then
   continue.

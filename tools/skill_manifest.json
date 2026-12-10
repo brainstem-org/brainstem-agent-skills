@@ -27,6 +27,12 @@
       "connection.md",
       "safety.md",
       "write-protocol.md"
+    ],
+    "brainstem-import": [
+      "connection.md",
+      "safety.md",
+      "write-protocol.md",
+      "import-protocol.md"
     ]
   }
 }

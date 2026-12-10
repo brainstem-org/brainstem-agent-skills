@@ -65,23 +65,29 @@ change_plan:
 ```
 
 - For updates, show the current value next to the new one for every changed field. When using MCP,
-  name the MCP tool (`create_record`, `update_record`, `log_entry`, `set_visibility`) instead of a raw
-  HTTP request line.
+  name the MCP tool (`create_record`, `update_record`, `log_entry`, `set_visibility`, `delete_record`)
+  instead of a raw HTTP request line.
 - **Making a record public (`is_public: true`)**: never bundle publishing into a generic create or
   update. Only change visibility when the user explicitly asks; name the record and what becomes public
-  in its own confirmation step (over MCP, use `set_visibility`).
+  in its own confirmation step, and publish through `set_visibility` (`guides/client-usage.md`; requires
+  full access, `references/connection.md`, section 3).
 - **Access and membership writes** (accounts, groups, laboratories, invitations, and `users`/`groups`
-  membership fields): never change access unless the user explicitly asked. Whether the route allows
-  them is in `references/connection.md`, section 3. Where it does, show an itemised confirmation naming
-  every affected user, group and role.
-- **Deletes** (any count; whether the route allows them is in `references/connection.md`, section 3):
-  list every affected record by name and id (plus any linked records that
+  membership fields): never change access unless the user explicitly asked. Whether the token's access
+  level allows them is in `references/connection.md`, section 3. Where it does, show an itemised
+  confirmation naming every affected user, group and role.
+- **Deletes** (any count; whether the token's access level allows them is in `references/connection.md`,
+  section 3): list every affected record by name and id (plus any linked records that
   will be deleted with it), state that deletion cannot be undone from the API, and after initial plan
   approval request a second, explicit confirmation naming the count ("yes, delete these 3 records").
 - **Bulk changes** (more than 5 records): itemise every operation—using plan/step labels and proposed
   names for new records (which do not have ids yet) and real names and ids for existing records—and
   after initial plan approval request a second, explicit confirmation naming the count ("yes, create
   these 6 records", "yes, update these 6 records").
+- **A table of records** (a spreadsheet, a CSV, another system's export): creating its rows is the
+  `brainstem-import` skill's task. There the import plan (mapping, counts, samples, the file holding
+  every row) takes the place of the itemised list, and the count is still confirmed explicitly. Do not
+  turn a table into single writes to avoid that plan, and do not use an import to skip this protocol
+  for a few records.
 - **Experimental families** (`rules.md`): label the plan `experimental: true` and say so in one
   sentence.
 - If the user changes anything, show the revised plan and ask again.
@@ -99,7 +105,7 @@ change_plan:
   and what was not. Do not retry with altered values, links or fields, or after a stale-write `409`,
   without showing a revised plan and getting approval again. Offer to clean up only what you created
   (noting any auto-created side-effect records the reference describes), following the delete
-  confirmation rules above. On a route that cannot delete, list those records with ids and links so
+  confirmation rules above. When the current token cannot delete, list those records with ids and links so
   the user can remove them in the BrainSTEM web app.
 - A response with an `*_approval` key means an approval request was filed, not that the record exists
   (`guides/api-guide.md`). Stop any later steps that depend on that record's id, never pass an

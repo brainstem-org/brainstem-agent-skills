@@ -50,13 +50,13 @@ metadata:
     log's custom entry actions (`resources/subjectlog.md`, `resources/procedurelog.md`; MCP `log_entry`),
     not by patching `entries`.
   - **Visibility (`is_public`) and access/membership**: follow the guardrails in
-    `references/write-protocol.md` (over MCP, publishing uses `set_visibility`; for access and
-    membership changes see `references/connection.md`, section 3).
+    `references/write-protocol.md` (publishing uses `set_visibility` on every token and needs full
+    access; for access-level limits see `references/connection.md`, section 3).
 
 ## Deleting
 
-Whether a delete is possible depends on the route the task runs on: follow
-`references/connection.md`, section 3 (*When the route cannot do the operation*).
+Whether a delete is possible depends on the token's access level: follow `references/connection.md`,
+section 3 (*When the route or token cannot do the operation*).
 
 - Prefer correcting over deleting. Delete only when the user asks for it explicitly.
 - Before deleting, read the resource page's *Deleting* line: it says which linked records are deleted

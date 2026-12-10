@@ -9,7 +9,7 @@
     {
       "name": "brainstem",
       "source": "./",
-      "description": "Search, create, update, set up and export BrainSTEM experimental metadata through its REST API"
+      "description": "Search, create, import, update, set up and export BrainSTEM experimental metadata through its REST API"
     }
   ]
 }

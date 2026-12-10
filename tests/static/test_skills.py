@@ -79,13 +79,12 @@ def test_user_chosen_route_comes_before_the_default_order():
 def test_route_limits_never_switch_silently():
     normalized = _connection()
     assert "Never change route or credential silently." in normalized
-    assert "**A read-only MCP connection** (no write tools listed)" in normalized
+    assert "**A read-only connection or token**" in normalized
     assert "Continue on a local route only if they agree and the token check below passes" in normalized
-    assert "**Deletes, and access or membership changes, over MCP**: intentionally not offered." in normalized
+    assert "**An operation beyond the token's access level**" in normalized
     assert "direct the user to the BrainSTEM web app" in normalized
-    assert "Do not offer, suggest or start a switch to a local route" in normalized
+    assert "Do not offer, suggest or start a switch to another route or credential" in normalized
     assert "approval of a switch you raised does not count" in normalized
-    assert "only on a local route the user asked for unprompted" in normalized
 
 
 def test_route_policy_is_stated_once_and_cited_elsewhere():
@@ -114,3 +113,10 @@ def test_every_skill_is_in_the_manifest():
 
     manifest = json.loads((ROOT / "tools" / "skill_manifest.json").read_text(encoding="utf-8"))["skills"]
     assert {p.name for p in skill_dirs()} == set(manifest)
+
+
+def test_overview_routes_every_other_skill():
+    overview = (ROOT / "skills" / "brainstem-overview" / "SKILL.md").read_text(encoding="utf-8")
+    for skill_dir in skill_dirs():
+        if skill_dir.name != "brainstem-overview":
+            assert f"`{skill_dir.name}`" in overview, f"brainstem-overview does not list {skill_dir.name}"
