@@ -16,14 +16,16 @@ that reference.
 
 ## 2. Read the agent reference (public, no token)
 
-The reference lives at `<server>/reference/`. Read a page with the first method that works:
+Read the reference and public schemas without credentials, even when logged in. For a reference page,
+use the first method that works:
 
 ```bash
 brainstem reference index.md          # Python client 2.1.0 or later
 ```
 
 ```python
-client.agent_reference("index.md")    # same, from Python (client as in section 4)
+from brainstem_api_tools import BrainstemClient
+BrainstemClient(anonymous=True).agent_reference("index.md")  # uses BRAINSTEM_API_URL if set
 ```
 
 ```bash
@@ -50,8 +52,10 @@ reference link the exact version they describe.
 
 ## 3. Credentials for data (never expose them)
 
-Reading or writing records needs a token, except public data under `/api/public/...`. Check that a token
-exists without reading or printing it:
+For public-only reads, skip credential checks and query only the public portal without sending credentials.
+Never probe private endpoints. For client syntax, see `guides/client-usage.md`.
+
+For private records only, check that a token exists without reading or printing it:
 
 ```bash
 [ -n "$BRAINSTEM_API_TOKEN" ] && echo "token in environment"
@@ -66,13 +70,11 @@ test -s ~/.config/brainstem/token && echo "cached token present"
 - Do not construct a logged-in `BrainstemClient()` or call data commands of the `brainstem` CLI when
   neither check passed: they start a browser login and wait up to 15 minutes. `BrainstemClient(anonymous=True)`
   and `brainstem reference` never log in.
-- Without a token you can still answer from public data (`/api/public/...`); say that only public
-  projects were searched. When the user asks for public data only, send data requests only to
-  `/api/public/...`, not to private endpoints, not even to test access.
+- Without a token you can still answer from `/api/public/...`; say that only public projects were searched.
 
 ## 4. Which tool for data
 
-Use the first one available:
+Use the first tool available that supports the required access mode:
 
 1. **A BrainSTEM MCP server**, if the environment lists tools for it (the Claude Code plugin brings one). It
    needs no token: the user signs in to it. If its tools answer that an account is needed, ask the user
@@ -87,6 +89,7 @@ Use the first one available:
    import os
    from brainstem_api_tools import BrainstemClient
 
+   # Private requests only.
    client = BrainstemClient(
        token=os.environ.get("BRAINSTEM_API_TOKEN"),   # None -> the cached token
        url=os.environ.get("BRAINSTEM_API_URL"),       # None -> https://www.brainstem.org/
@@ -95,7 +98,7 @@ Use the first one available:
 
    Install it with `pip install brainstem_python_api_tools` only if the user agrees.
 3. **The `brainstem` CLI** (installed with the client), for single-record reads and writes.
-4. **Plain HTTPS** with the header `Authorization: Bearer <token>`.
+4. **Plain HTTPS**. Add `Authorization: Bearer <token>` only for private requests.
 
 How to use each one on this server, and the known limits of each client version, is in
 `guides/client-usage.md`.
