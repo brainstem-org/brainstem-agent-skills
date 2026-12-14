@@ -1,5 +1,4 @@
-"""The import-plan illustration in references/import-protocol.md names only an import model, columns and
-validation actions that exist in the server's agent reference, so it cannot drift silently."""
+"""Keep import plans generic and require the capabilities the protocol reads from the server."""
 
 import json
 import re
@@ -18,34 +17,38 @@ def _import_plan():
     return yaml.safe_load(match.group(1))["import_plan"]
 
 
-def _model(name):
-    models = {model["model"]: model for model in BUNDLE["documents"]["api_surface"]["batch_import"]["models"]}
-    assert name in models, f"unknown import model {name}"
-    return models[name]
-
-
-def test_example_names_a_real_model_and_its_columns():
+def test_template_leaves_server_facts_to_the_reference():
     plan = _import_plan()
-    columns = {field["column"] for field in _model(plan["import_model"])["fields"]}
-    named = set(plan["columns"]) | set(plan["value_maps"]) | set(plan["defaults"])
+    assert plan["import_model"] in plan["kinds_in_source"]
+    assert plan["existing_records"]
+    assert plan["import_model"].startswith("<")
+    for section in ("columns", "value_maps", "defaults"):
+        assert all(key.startswith("<") for key in plan[section])
     for sample in plan["samples"]:
-        named |= set(sample["values"])
-    assert named <= columns, f"{plan['import_model']} has no column {sorted(named - columns)}"
+        assert sample["values"].keys() <= plan["columns"].keys()
+    rows = plan["rows"]
+    assert all(action.startswith("<") for action in rows["validated"])
+    assert sum(rows["validated"].values()) + rows["left_out"] == rows["in_source"]
 
 
-def test_example_fills_every_required_column():
-    plan = _import_plan()
-    required = {field["column"] for field in _model(plan["import_model"])["fields"] if field["required"]}
-    assert required <= set(plan["columns"]), f"the illustration leaves out {sorted(required - set(plan['columns']))}"
-
-
-def test_example_counts_use_the_validation_actions_of_the_reference():
-    plan = _import_plan()
+def test_server_supports_stage_planning_and_safe_resumption():
     page = BUNDLE["pages"]["batch-import.md"]
-    for action in plan["rows"]["validated"]:
-        assert f"| `{action}` |" in page, f"batch-import.md lists no validation action {action}"
-    validated = plan["rows"]["validated"]
-    assert sum(validated.values()) + plan["rows"]["left_out"] == plan["rows"]["in_source"]
+    assert "| Holds | Existing records | Required columns | After |" in page
+    assert "`account_id`" in page
+    feed = BUNDLE["documents"]["api_surface"]["batch_import"]
+    assert feed["limits"]["result_retention_days"] > 0
+    for model in feed["models"]:
+        assert "holds" in model
+        assert f"batch-import/{model['model']}.md" in BUNDLE["pages"]
+
+
+def test_the_user_decides_which_kinds_of_record_are_created():
+    protocol = " ".join((ROOT / "references" / "import-protocol.md").read_text(encoding="utf-8").split())
+    assert "show the user that split **before you map anything**" in protocol
+    assert "**Ask which kinds to create.**" in protocol
+    assert "never fold one kind of record into another" in protocol
+    skill = " ".join((ROOT / "skills" / "brainstem-import" / "SKILL.md").read_text(encoding="utf-8").split())
+    assert "ask which kinds to create" in skill
 
 
 def test_plan_replaces_the_itemised_list_only_for_tables():
@@ -55,3 +58,5 @@ def test_plan_replaces_the_itemised_list_only_for_tables():
     imports = " ".join((ROOT / "references" / "import-protocol.md").read_text(encoding="utf-8").split())
     assert "wait for an explicit yes that names the count" in imports
     assert "Never delete it, never edit it" in imports
+    assert "Batch writes require the supported Python client or its CLI" in imports
+    assert "Correct only confirmed unwritten rows" in imports

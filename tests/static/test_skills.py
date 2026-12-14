@@ -79,6 +79,8 @@ def test_user_chosen_route_comes_before_the_default_order():
 def test_route_limits_never_switch_silently():
     normalized = _connection()
     assert "Never change route or credential silently." in normalized
+    assert "Access limits take precedence over missing tools." in normalized
+    assert "the current access level already permits the operation" in normalized
     assert "**A read-only connection or token**" in normalized
     assert "Continue on a local route only if they agree and the token check below passes" in normalized
     assert "**An operation beyond the token's access level**" in normalized

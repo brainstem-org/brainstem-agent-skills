@@ -88,18 +88,19 @@ to `/api/public/...`, not to private endpoints, not even to test access.
 
 Stop and say what is missing. Never change route or credential silently.
 
-- **A read-only connection or token** (no write access; on MCP, no write tools listed): explain the limit.
-  Changing it means the user reconnects or creates a token with write access (`guides/client-usage.md`);
-  ask before anything that changes access.
-- **An operation MCP does not offer** (background export jobs, exports too large for one result, online
-  `brainstem-nwb` fetches, importing a table of records): tell the user. Continue on a local route only
-  if they agree and the token check below passes, or point them to the web app.
-- **An operation beyond the token's access level** (for example deleting records, removing log entries,
-  making a record public, or changing access or membership without full access, or an administrator-only
-  action; see `guides/client-usage.md`): explain what access level or web-app role is required, and
-  direct the user to the BrainSTEM web app or to reconnect/issue a token with the required access
-  themselves. Do not offer, suggest or start a switch to another route or credential for them; the user's
+Check access before considering a missing tool. **Access limits take precedence over missing tools.**
+If access is uncertain, stop and clarify it. Never try another credential to find out.
+
+- **A read-only connection or token** cannot authorize a write. If the user asks for an import while
+  connected read-only through MCP, stop here even when the import tool is also missing.
+- **An operation beyond the token's access level** follows the same rule. Explain the required access
+  from `guides/client-usage.md` and direct the user to the BrainSTEM web app or to manage their own access.
+  Do not offer, suggest or start a switch to another route or credential for them. The user's
   approval of a switch you raised does not count.
+- **An operation MCP does not offer** can use a fallback only if the current access level already permits
+  the operation and the missing tool is the only obstacle. Check `guides/client-usage.md` and, for a
+  table, `batch-import.md`. Tell the user what is unavailable. Continue on a local route only if they
+  agree and the token check below passes. Keep the same server and account and repeat the access check.
 - **A local route with no token**: ask the user to run `brainstem login` in their own terminal, or to
   create a token at `<server>/private/users/tokens/` and export it as `BRAINSTEM_API_TOKEN`. Then
   continue.

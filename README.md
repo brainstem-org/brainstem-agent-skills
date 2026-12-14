@@ -62,15 +62,16 @@ Which environments are tested is listed in [COMPATIBILITY.md](COMPATIBILITY.md).
 
 ## Connect to BrainSTEM
 
-With the Claude Code plugin, signing in through `/mcp` (above) is enough to search, create and update
-records; what the connection may do beyond that depends on the access you allowed when signing in. The MCP
-server cannot write files or import a table, so the steps below are still needed for exports saved to
-disk, NWB conversion and importing a table of records, and they are the only connection for agents that
-installed the skill folders.
+Signing in through `/mcp` connects the Claude Code plugin with the access you grant. A read-only
+connection stays read-only. See [client usage](https://www.brainstem.org/reference/guides/client-usage.md)
+for supported operations and access levels. For table imports, check the server's
+[batch import guide](https://www.brainstem.org/reference/batch-import.md) and the compatibility table.
+A local client uses its own credential. The agent must never suggest switching credentials to bypass
+an access limit.
 
 ### Python client / CLI
 
-1. Install the Python client: `pip install brainstem_python_api_tools` (2.1.0 or later). For NWB
+1. Install the Python client: `pip install brainstem_python_api_tools` (2.1.0 or later, 2.3.0 for batch import). For NWB
    exports, also `pip install brainstem-nwb`.
 2. Authenticate **in your own terminal**, not through the agent: `brainstem login` (opens the browser;
    supports two-factor authentication). Or create a token at
