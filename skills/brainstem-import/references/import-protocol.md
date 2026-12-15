@@ -5,6 +5,8 @@
 - Use only the actions described on `batch-import.md`. Check the *Existing records* column for each
   selected model. Describe every proposed change to an existing record and obtain approval for it.
   Other changes follow `references/write-protocol.md`.
+- Read the public model pages linked from `batch-import.md` for columns and choice codes. No login or
+  Python client is needed to plan the mapping. Use authenticated lookup for live options.
 - Check availability and access on `batch-import.md` and `guides/client-usage.md`. Apply
   `references/connection.md`, section 3, before considering another route.
 - For a handful of records that the user dictates, use `references/write-protocol.md` instead: a change

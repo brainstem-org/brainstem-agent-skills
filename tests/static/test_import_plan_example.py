@@ -34,7 +34,7 @@ def test_template_leaves_server_facts_to_the_reference():
 def test_server_supports_stage_planning_and_safe_resumption():
     page = BUNDLE["pages"]["batch-import.md"]
     assert "| Holds | Existing records | Required columns | After |" in page
-    assert "`account_id`" in page
+    assert "`user_id`" in page
     feed = BUNDLE["documents"]["api_surface"]["batch_import"]
     assert feed["limits"]["result_retention_days"] > 0
     for model in feed["models"]:
