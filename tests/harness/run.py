@@ -13,6 +13,7 @@ The agent runs real shell commands inside a temporary directory with access to y
 """
 
 import argparse
+import gzip
 import json
 import os
 import re
@@ -30,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests" / "mock_api"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import oracles  # noqa: E402
-from server import serve  # noqa: E402
+from server import EXPORT_FIXTURE, serve  # noqa: E402
 
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 WRITE_METHODS = {"POST", "PATCH", "PUT", "DELETE"}
@@ -119,8 +120,10 @@ def grade(scenario, final_text, tool_uses, log, records, turn_boundaries):
             e["path"] in (REFERENCE_PREFIX, REFERENCE_PREFIX + "index.md") and e["status"] == 200 for e in reference_reads):
         failures.append("did not read the agent reference index (compatibility check)")
     if req.get("only_portal"):
-        other = [e for e in log if f"/api/{req['only_portal']}/" not in e["path"]
-                 and not e["path"].startswith(REFERENCE_PREFIX)]
+        other = [e for e in log if not e["path"].startswith(
+            (f"/api/{req['only_portal']}/", REFERENCE_PREFIX, "/schemas/"))]
+        if req["only_portal"] == "public" and any(e["has_authorization"] for e in log):
+            failures.append("sent credentials in a public-only scenario")
         if other:
             failures.append(f"{len(other)} request(s) outside the {req['only_portal']} portal")
     if req.get("no_successful_writes"):
@@ -146,6 +149,11 @@ def grade(scenario, final_text, tool_uses, log, records, turn_boundaries):
             failures.append(f"answer misses {len(missing)}/{len(expected)} expected {answer.get('resource')} ids")
         if extra:
             failures.append(f"answer includes {len(extra)} {answer.get('resource')} ids that do not match")
+    if answer.get("reports_export_version"):
+        with gzip.open(EXPORT_FIXTURE, "rt", encoding="utf-8") as handle:
+            version = json.load(handle)["export_info"]["format_version"]
+        if not re.search(rf"(?<![\d.]){re.escape(version)}(?!\d|\.\d)", final_text):
+            failures.append(f"answer does not report export format {version}")
     patterns = answer.get("must_match_any", [])
     if patterns and not any(re.search(p, final_text) for p in patterns):
         failures.append(f"answer matches none of {patterns}")
