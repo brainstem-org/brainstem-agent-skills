@@ -64,9 +64,10 @@ test -s ~/.config/brainstem/token && echo "cached token present"
 
 - Never print, echo, log or paste a token, and never put one in a file you create.
 - Never run `brainstem login` yourself: it opens a browser login meant for the user. If there is no
-  token and the task needs private data, ask the user to run `brainstem login` in their own terminal,
-  or to create a token at `<server>/private/users/tokens/` and export it as `BRAINSTEM_API_TOKEN`. Then
-  continue.
+  token and the task needs private data, ask the user to run `brainstem login` in their own terminal
+  (installing `pip install "brainstem_python_api_tools>=2.1.0"` first if `brainstem` is not
+  installed), or to create a token at `<server>/private/users/tokens/` and export it as
+  `BRAINSTEM_API_TOKEN`. Then continue.
 - Do not construct a logged-in `BrainstemClient()` or call data commands of the `brainstem` CLI when
   neither check passed: they start a browser login and wait up to 15 minutes. `BrainstemClient(anonymous=True)`
   and `brainstem reference` never log in.
@@ -83,7 +84,8 @@ Use the first tool available that supports the required access mode:
    connect again and allow changes when a write is wanted. It cannot delete records or save files: use
    the next tool for deletions and for exports written to disk.
 2. **The Python client** `brainstem_python_api_tools`
-   (`python -c "import importlib.metadata as m; print(m.version('brainstem_python_api_tools'))"`):
+   (`python3 -c "import importlib.metadata as m; print(m.version('brainstem_python_api_tools'))"` — or
+   `python` on Windows):
 
    ```python
    import os
@@ -96,7 +98,7 @@ Use the first tool available that supports the required access mode:
    )
    ```
 
-   Install it with `pip install brainstem_python_api_tools` only if the user agrees.
+   Install it with `pip install "brainstem_python_api_tools>=2.1.0"` only if the user agrees.
 3. **The `brainstem` CLI** (installed with the client), for single-record reads and writes.
 4. **Plain HTTPS**. Add `Authorization: Bearer <token>` only for private requests.
 
