@@ -3,6 +3,15 @@
 This project uses semantic versioning. Compatibility with BrainSTEM servers and clients is recorded in
 [COMPATIBILITY.md](COMPATIBILITY.md).
 
+## Unreleased
+
+- The Claude Code plugin connects to the BrainSTEM MCP server (`mcpServers` in `.claude-plugin/plugin.json`):
+  installing the plugin brings the skills and the connection, and the user signs in with `/mcp` (OAuth,
+  reading only unless they allow changes). The address follows `BRAINSTEM_API_URL` and defaults to
+  www.brainstem.org.
+- `connection.md` says what to do when the MCP server is not signed in or is read-only, and that deletions
+  and exports to disk need the Python client.
+
 ## 0.3.0 (unreleased)
 
 - Licensed: MIT for the skills, references and tools (`LICENSE`, and `license: MIT` in every `SKILL.md`,

@@ -34,6 +34,13 @@ skill installed for every supported agent.
 /plugin install brainstem@brainstem
 ```
 
+The plugin also connects Claude Code to the BrainSTEM MCP server (`https://www.brainstem.org/mcp`). Run
+`/mcp`, choose `plugin:brainstem:brainstem` and sign in: BrainSTEM opens in the browser (two-factor
+authentication applies) and asks what to allow. Reading is always allowed; creating and changing records is
+an option that is off by default. There is no token to copy, and the connection is listed, and can be
+ended, on your [token page](https://www.brainstem.org/private/users/tokens/). If you already use BrainSTEM
+through a claude.ai connector or `claude mcp add` with the same address, Claude Code connects once.
+
 **Manual / Bash** (no Node.js required; any OS): download or clone this repository and copy the
 `brainstem-*` folders from `skills/` into your agent’s skills directory (keeping each folder’s
 `SKILL.md` and `references/` together). From Bash, choose one of these examples:
@@ -48,6 +55,11 @@ Only `claude` and `codex` accept `--project`.
 
 ## Connect to BrainSTEM
 
+With the Claude Code plugin, signing in through `/mcp` (above) is enough to search, create and update
+records. The MCP server cannot delete records or write files, so the setup below is still needed for
+deletions, for exports saved to disk and for NWB conversion, and it is the only connection for agents
+that installed the skills any other way.
+
 | What you want to do | Setup |
 |---|---|
 | Explore BrainSTEM or search public projects | None — start asking right away |
@@ -60,7 +72,8 @@ Only `claude` and `codex` accept `--project`.
   <https://www.brainstem.org/private/users/tokens/> and set `BRAINSTEM_API_TOKEN` before starting
   the agent (`export BRAINSTEM_API_TOKEN=...`, or `$env:BRAINSTEM_API_TOKEN="..."` in PowerShell).
 - **Another server** (for example a local instance): set `BRAINSTEM_API_URL` (for example
-  `http://127.0.0.1:8000`).
+  `http://127.0.0.1:8000`, no trailing slash). The plugin's MCP connection follows the same variable;
+  leave it unset, not empty, for www.brainstem.org.
 
 Agents never ask for your password and are instructed never to print or store your token. You can read
 the reference yourself at `<server>/reference/` or with `brainstem reference index.md`, and the JSON
