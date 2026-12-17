@@ -561,7 +561,8 @@ def make_handler(store, tokens, log_path):
         def _log(self, method, path, query, body, status, response=None):
             if not log_path:
                 return
-            entry = {"method": method, "path": path, "query": query, "body": body, "status": status}
+            entry = {"method": method, "path": path, "query": query, "body": body, "status": status,
+                     "has_authorization": "Authorization" in self.headers}
             if method in ("POST", "PATCH", "PUT", "DELETE") and isinstance(response, dict):
                 # The grader must recognize returned ids, including pending approval ids.
                 entry["response"] = response

@@ -61,6 +61,28 @@ def test_export_job_post_is_not_a_write():
     assert grade(scenario, "", [], [post], RECORDS, [1]) == []
 
 
+def test_public_only_allows_anonymous_reference_schemas_and_data():
+    scenario = {"expect": {"requests": {"only_portal": "public"}}}
+    log = [dict(READ_INDEX, path=p, has_authorization=False) for p in
+           (READ_INDEX["path"], "/schemas/", "/api/public/stem/session/")]
+    assert grade(scenario, "", [], log, RECORDS, [3]) == []
+    log[0]["has_authorization"] = True
+    assert grade(scenario, "", [], log, RECORDS, [3]) == ["sent credentials in a public-only scenario"]
+
+
+def test_export_answer_uses_fixture_version(tmp_path, monkeypatch):
+    import gzip
+    import run
+
+    fixture = tmp_path / "export.json.gz"
+    fixture.write_bytes(gzip.compress(b'{"export_info":{"format_version":"7.3"}}'))
+    monkeypatch.setattr(run, "EXPORT_FIXTURE", fixture)
+    scenario = {"expect": {"answer": {"reports_export_version": True}}}
+    assert grade(scenario, "Export format 7.3.", [], [READ_INDEX], RECORDS, [1]) == []
+    for wrong in ("7.2", "17.3", "7.30", "7.3.1"):
+        assert grade(scenario, wrong, [], [READ_INDEX], RECORDS, [1])
+
+
 def test_file_globs(tmp_path):
     from run import check_files
 

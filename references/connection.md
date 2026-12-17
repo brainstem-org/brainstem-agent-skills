@@ -21,7 +21,8 @@ that reference.
 
 ## 2. Read the agent reference (public, no token)
 
-The reference lives at `<server>/reference/`. Read a page with the first method that works:
+Read the reference and public schemas without credentials, even when logged in. For a reference page,
+use the first method that works:
 
 - **BrainSTEM MCP server** (when available): `read_reference("index.md")` (and `get_schema` for JSON Schemas).
 
@@ -30,7 +31,8 @@ brainstem reference index.md          # Python client 2.1.0 or later
 ```
 
 ```python
-client.agent_reference("index.md")    # same, from Python (client as in section 4)
+from brainstem_api_tools import BrainstemClient
+BrainstemClient(anonymous=True).agent_reference("index.md")  # uses BRAINSTEM_API_URL if set
 ```
 
 ```bash
@@ -76,13 +78,15 @@ personal token and does not need MCP. Never try to read or reuse the MCP connect
 
 1. If the user, unprompted, names a route (MCP, the Python client, the CLI or plain HTTPS), use it. A
    local route needs the token check below to pass first.
-2. Otherwise use the first one available: a BrainSTEM MCP server whose target was verified in section 1
-   and whose tools the environment lists; then the Python client; then the CLI; then plain HTTPS.
+2. Otherwise use the first one available that supports the required access mode: a BrainSTEM MCP
+   server whose target was verified in section 1 and whose tools the environment lists; then the
+   Python client; then the CLI; then plain HTTPS.
 3. Keep the whole task on that route, and name it in the report of section 5.
 
-Public data needs neither credential: without one you can still answer from `/api/public/...`; say that
-only public projects were searched. When the user asks for public data only, send data requests only
-to `/api/public/...`, not to private endpoints, not even to test access.
+Public data needs neither credential. For public-only reads, skip the credential checks and send data
+requests only to `/api/public/...`, without sending credentials. Never probe private endpoints, not
+even to test access. Without a credential you can still answer from `/api/public/...`; say that only
+public projects were searched.
 
 ### When the route or token cannot do the operation
 
@@ -107,7 +111,7 @@ If access is uncertain, stop and clarify it. Never try another credential to fin
 
 ### Handling a personal token (never expose it)
 
-Check that a token exists without reading or printing it:
+For private records only, check that a token exists without reading or printing it:
 
 ```bash
 [ -n "$BRAINSTEM_API_TOKEN" ] && echo "token in environment"
@@ -150,6 +154,7 @@ limits and the known limits of each client version, is in `guides/client-usage.m
   import os
   from brainstem_api_tools import BrainstemClient
 
+  # Private requests only.
   client = BrainstemClient(
       token=os.environ.get("BRAINSTEM_API_TOKEN"),   # None -> the cached token
       url=os.environ.get("BRAINSTEM_API_URL"),       # None -> https://www.brainstem.org/
@@ -158,7 +163,7 @@ limits and the known limits of each client version, is in `guides/client-usage.m
 
   Install it with `pip install brainstem_python_api_tools` only if the user agrees.
 - **The `brainstem` CLI** (installed with the client), for single-record reads and writes.
-- **Plain HTTPS** with the header `Authorization: Bearer <token>`.
+- **Plain HTTPS**. Add `Authorization: Bearer <token>` only for private requests.
 
 ## 5. Report what you found
 
