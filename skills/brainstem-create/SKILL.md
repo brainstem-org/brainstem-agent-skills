@@ -26,11 +26,18 @@ metadata:
 3. **Collect required values** from the resource page and the type's required properties, in the
    formats of `guides/validation.md`. Ask for anything missing; never invent scientific values.
 4. **Show the change plan** (`references/write-protocol.md`) and wait for an explicit yes. Label plans
-   that touch experimental schema families (`rules.md`). Name side effects the reference describes,
-   such as records created automatically.
-5. **Execute** in dependency order, checking every response. Stop at the first error and report what
-   exists so far.
-6. **Verify** by re-reading each new record, then report names, ids and links.
+   that touch experimental schema families (`rules.md`) and name side effects such as auto-created
+   records.
+5. **Execute** in dependency order, checking every response. Look up auto-created records (`rules.md`)
+   instead of creating duplicates; on `*_approval` (`guides/api-guide.md`), stop dependent steps and
+   report the pending approval. Stop at the first error and report what exists so far.
+6. **Verify** by re-reading each new record, then report names, ids and links (and any pending
+   approval requests).
+
+To add an entry to an existing `subjectlog` or `procedurelog`, use its custom entry actions
+(`resources/subjectlog.md`, `resources/procedurelog.md`; MCP `log_entry`), not a generic write to
+`entries`. Follow the same change-plan, confirmation and verification steps.
 
 For several records that belong together (a lab, a project, a series of sessions), use
-`brainstem-project-setup` and its guide `guides/project-setup.md`.
+`brainstem-project-setup` and its guide `guides/project-setup.md`. For the rows of a table (a spreadsheet,
+a CSV, another system's export), use `brainstem-import`.

@@ -13,7 +13,8 @@ at `/reference/` (public), generated from its own code. An agent therefore alway
 the description of the exact server it talks to, and nothing in this repository can drift from it.
 
 > **Status: 0.3.0 (preview).** The skills need a server whose agent reference has format 1.x and the
-`specimen-1` data model, and the Python client 2.1.0 or later for writes and exports.
+`specimen-1` data model. When using the Python client, writes and exports need version 2.1.0 or later;
+supported MCP and direct REST operations do not require the Python client.
 www.brainstem.org meets these requirements. See [COMPATIBILITY.md](COMPATIBILITY.md).
 
 ## Skills
@@ -23,6 +24,7 @@ www.brainstem.org meets these requirements. See [COMPATIBILITY.md](COMPATIBILITY
 | `brainstem-overview` | learn how BrainSTEM organizes data, where something is recorded, how permissions work |
 | `brainstem-search` | find, list and compare records by species, brain region, probe, acquisition type, procedure, behavior, date or numeric parameters (read-only) |
 | `brainstem-create` | add projects, subjects, sessions, procedures, recordings, interfaces, materials, specimens and logs |
+| `brainstem-import` | import a spreadsheet, CSV or other table of records: map its columns, check every row, create the records in resumable batches |
 | `brainstem-update` | correct, link, tag or delete existing records safely |
 | `brainstem-project-setup` | onboard a lab or set up a new project, reusing existing resources |
 | `brainstem-export` | export a project or session as JSON, or convert it to NWB files with [`brainstem-nwb`](https://github.com/brainstem-org/brainstem-nwb) |
@@ -60,12 +62,16 @@ Which environments are tested is listed in [COMPATIBILITY.md](COMPATIBILITY.md).
 
 ## Connect to BrainSTEM
 
-With the Claude Code plugin, signing in through `/mcp` (above) is enough to search, create and update
-records. The MCP server cannot delete records or write files, so the steps below are still needed for
-deletions, for exports saved to disk and for NWB conversion, and they are the only connection for agents
-that installed the skill folders.
+Signing in through `/mcp` connects the Claude Code plugin with the access you grant. A read-only
+connection stays read-only. See [client usage](https://www.brainstem.org/reference/guides/client-usage.md)
+for supported operations and access levels. For table imports, check the server's
+[batch import guide](https://www.brainstem.org/reference/batch-import.md) and the compatibility table.
+A local client uses its own credential. The agent must never suggest switching credentials to bypass
+an access limit.
 
-1. Install the Python client: `pip install brainstem_python_api_tools` (2.1.0 or later). For NWB
+### Python client / CLI
+
+1. Install the Python client: `pip install brainstem_python_api_tools` (2.1.0 or later, 2.3.0 for batch import). For NWB
    exports, also `pip install brainstem-nwb`.
 2. Authenticate **in your own terminal**, not through the agent: `brainstem login` (opens the browser;
    supports two-factor authentication). Or create a token at
@@ -75,10 +81,20 @@ that installed the skill folders.
    (no trailing slash). The plugin's MCP connection follows the same variable; leave it unset, not empty,
    for www.brainstem.org.
 
-The agent reads the agent reference without a token; it needs the token only for private records.
-Agents never ask for your password and are instructed never to print or store your token. You can read
-the reference yourself at `<server>/reference/` or with `brainstem reference index.md`, and the JSON
-Schemas of every type and version at `<server>/schemas/`.
+> **Credential safety:** Login caches a token at `~/.config/brainstem/token`; alternatively, use
+> `BRAINSTEM_API_TOKEN`. An agent with file or environment access may read it. These skills prohibit
+> exposing credentials but do not enforce isolation.
+
+### MCP connector (alternative)
+
+MCP connects your assistant directly to BrainSTEM tools. Ask your agent: "Help me configure a
+BrainSTEM MCP connector." It asks before setup changes; you handle browser sign-in and consent.
+See [`guides/client-usage.md`](https://www.brainstem.org/reference/guides/client-usage.md) for setup.
+MCP provides stronger credential separation only if the host keeps tokens outside the agent's reach.
+
+**The agent reference and JSON Schemas are public—no token needed:** `<server>/reference/` (also
+`brainstem reference index.md`) and `<server>/schemas/`. Authentication is needed only for private
+records.
 
 ## Use
 

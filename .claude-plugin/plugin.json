@@ -1,6 +1,6 @@
 {
   "name": "brainstem",
-  "description": "Search, create, update, set up and export BrainSTEM experimental metadata through its REST API",
+  "description": "Search, create, import, update, set up and export BrainSTEM experimental metadata through its REST API",
   "version": "0.3.0",
   "author": {
     "name": "BrainSTEM Team",

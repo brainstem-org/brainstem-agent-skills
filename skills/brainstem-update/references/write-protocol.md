@@ -20,7 +20,9 @@ Pages named without `references/` are pages of the server's agent reference (`re
     where. A name unique across all of BrainSTEM also covers records you cannot see, so a create can
     still fail with a uniqueness error; report it and ask for another name.
   - unnamed records (procedures, recordings, logs): look for the same parent, type and date, and the
-    same file name or key details. If one exists, ask whether to update it instead.
+    same file name or key details. Include planned records (`include_planned=true`, `query-syntax.md`)
+    when checking for duplicates of sessions, procedures, specimen procedures, breedings or episodes.
+    If one exists, ask whether to update it instead.
 - Never create a taxonomy or catalog entry when an existing one fits (`guides/taxonomies.md`).
 
 ## 3. Find missing information
@@ -31,9 +33,9 @@ Pages named without `references/` are pages of the server's agent reference (`re
 - Ask the user for them. Never invent scientific values (coordinates, doses, dates, sex, species,
   sampling rates, file names) to complete a record. Omit optional fields you do not know.
 - For a type-specific payload, check it against the type's JSON Schema before showing the plan:
-  fetch `<server>/schemas/<Family>/<Type>.json` (public) and validate with a JSON Schema validator if one
-  is available (for example Python `jsonschema`). Fix what it reports with the user; the server
-  validates again on write.
+  fetch `<server>/schemas/<Family>/<Type>.json` (public, or via MCP `get_schema`) and validate with a
+  JSON Schema validator if one is available (for example Python `jsonschema`). Fix what it reports with
+  the user; the server validates again on write.
 
 ## 4. Show a change plan
 
@@ -62,10 +64,30 @@ change_plan:
   missing: []                    # anything still unknown; the plan cannot run until this is empty
 ```
 
-- For updates, show the current value next to the new one for every changed field.
-- **Deletes and bulk changes** (more than 5 records): list every affected record by name and id, say
-  that deletion cannot be undone from the API, and ask for a second, explicit confirmation naming the
-  count ("yes, delete these 3 records").
+- For updates, show the current value next to the new one for every changed field. When using MCP,
+  name the MCP tool (`create_record`, `update_record`, `log_entry`, `set_visibility`, `delete_record`)
+  instead of a raw HTTP request line.
+- **Making a record public (`is_public: true`)**: never bundle publishing into a generic create or
+  update. Only change visibility when the user explicitly asks; name the record and what becomes public
+  in its own confirmation step, and publish through `set_visibility` (`guides/client-usage.md`; requires
+  full access, `references/connection.md`, section 3).
+- **Access and membership writes** (accounts, groups, laboratories, invitations, and `users`/`groups`
+  membership fields): never change access unless the user explicitly asked. Whether the token's access
+  level allows them is in `references/connection.md`, section 3. Where it does, show an itemised
+  confirmation naming every affected user, group and role.
+- **Deletes** (any count; whether the token's access level allows them is in `references/connection.md`,
+  section 3): list every affected record by name and id (plus any linked records that
+  will be deleted with it), state that deletion cannot be undone from the API, and after initial plan
+  approval request a second, explicit confirmation naming the count ("yes, delete these 3 records").
+- **Bulk changes** (more than 5 records): itemise every operation—using plan/step labels and proposed
+  names for new records (which do not have ids yet) and real names and ids for existing records—and
+  after initial plan approval request a second, explicit confirmation naming the count ("yes, create
+  these 6 records", "yes, update these 6 records").
+- **A table of records** (a spreadsheet, a CSV, another system's export): creating its rows is the
+  `brainstem-import` skill's task. There the import plan (mapping, counts, samples, the file holding
+  every row) takes the place of the itemised list, and the count is still confirmed explicitly. Do not
+  turn a table into single writes to avoid that plan, and do not use an import to skip this protocol
+  for a few records.
 - **Experimental families** (`rules.md`): label the plan `experimental: true` and say so in one
   sentence.
 - If the user changes anything, show the revised plan and ask again.
@@ -74,15 +96,30 @@ change_plan:
 
 - Run the steps in dependency order (parents before the records that link to them; the order for a
   new project is in `guides/project-setup.md`).
+- Before sending an update (`PATCH`), re-read the target record without `include[]`
+  (`guides/api-guide.md`) and check that the fields you plan to change—especially any replaced list
+  or JSON payload—still match the approved plan. If they changed while approval was pending, stop
+  and show a revised plan instead of overwriting concurrent edits.
 - Check the status code of every response. Stop at the first failure.
-- On failure, report exactly what was created before it (ids) and what was not. Do not retry with
-  altered scientific values. Offer to clean up only what you created, and only with confirmation.
+- On failure (including `400` or `409`), report exactly what was created or changed before it (ids)
+  and what was not. Do not retry with altered values, links or fields, or after a stale-write `409`,
+  without showing a revised plan and getting approval again. Offer to clean up only what you created
+  (noting any auto-created side-effect records the reference describes), following the delete
+  confirmation rules above. When the current token cannot delete, list those records with ids and links so
+  the user can remove them in the BrainSTEM web app.
 - A response with an `*_approval` key means an approval request was filed, not that the record exists
-  (`guides/api-guide.md`).
+  (`guides/api-guide.md`). Stop any later steps that depend on that record's id, never pass an
+  approval id as a record id, and report it as a pending approval request rather than a created
+  record.
 
 ## 6. Verify and report
 
-- Re-read every created or changed record by id and compare it with the plan. Report any difference.
-- Report each record's name, id and link, in the form `guides/query-planning.md` gives
-  (`<server>/private/<app>/<resource>/<uuid>/`).
-- Never say a write succeeded without a 2xx response and the re-read.
+- For created or updated records, re-read each record by id and compare every planned field with the
+  plan. Report any difference.
+- For deleted records, confirm a 2xx response on `DELETE` and re-read by id to verify a 404 response
+  (do not try to compare fields).
+- For pending approval requests (`*_approval`), report the pending approval status instead of claiming
+  the record exists.
+- Report each created or updated record's name, id and link, in the form `guides/query-planning.md`
+  gives (`<server>/private/<app>/<resource>/<uuid>/`), and each deleted record's name and id.
+- Never say a write succeeded without a 2xx response and the matching verification re-read.

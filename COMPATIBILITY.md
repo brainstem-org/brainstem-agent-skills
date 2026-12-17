@@ -9,6 +9,9 @@ The skills read the server's public agent reference at `/reference/` and need:
 | Agent reference `format_version` | 1.x |
 | `data_model` | `specimen-1` |
 
+`brainstem-import` additionally needs `batch-import.md` with the *Holds* column and account-aware
+resumption (reference format 1.6 or later). Use Python client 2.3.0 or later or its CLI for batch writes.
+
 They also use the public schema URLs at `/schemas/` when they validate a payload. Servers without the
 agent reference, or with another format or data model, get read-only help only.
 `tools/check_server.py <url>` checks a live server (no token needed).
@@ -38,7 +41,8 @@ schemas fetched from www.brainstem.org, the static, mock and contract tests all 
 | Version | Status |
 |---|---|
 | 2.0.0 | works for data on the pre-specimen data model; read the reference with `curl` (see `references/connection.md`); no exports, no specimen routes |
-| 2.1.0 (on PyPI) | adds `agent_reference()` and `brainstem reference <page>` (public, no login), anonymous mode, `export_project()`/`export_session()`, routes for the specimen model. Required for writes and exports |
+| 2.1.0 (on PyPI) | adds `agent_reference()` and `brainstem reference <page>` (public, no login), anonymous mode, `export_project()`/`export_session()`, routes for the specimen model. Required for writes and exports when using the Python client; supported MCP and direct REST operations do not require it |
+| 2.3.0 (not released yet) | adds `import_validate()`, `import_rows()` and `brainstem import ...`, required by `brainstem-import` for batch writes |
 
 ## NWB converter
 
