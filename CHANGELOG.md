@@ -9,8 +9,17 @@ This project uses semantic versioning. Compatibility with BrainSTEM servers and 
   installing the plugin brings the skills and the connection, and the user signs in with `/mcp` (OAuth,
   reading only unless they allow changes). The address follows `BRAINSTEM_API_URL` and defaults to
   www.brainstem.org.
-- `connection.md` says what to do when the MCP server is not signed in or is read-only, and that deletions
-  and exports to disk need the Python client.
+- `connection.md` says what to do when the MCP server is not signed in or is read-only, and that exports to
+  disk need the Python client.
+- Access levels: a connection or token is held to the access its user gave it, the same through MCP, the
+  Python client and plain HTTPS. Read only works as a member; read and write as a contributor, which
+  creates records and changes and deletes what a project or lab resource contains; full access with the
+  account's own role, for changing or deleting a project or lab resource itself, publishing and changing
+  who has access. The skills report a 403 with the server's message, never switch to another connection
+  or token to make a change one of them refused, and no longer send deletions around the MCP server.
+  Needs a BrainSTEM server whose reference describes access levels (`guides/permissions.md`,
+  `guides/client-usage.md`); on an older server the MCP server has no delete tool and the Python client
+  is used for deletions, as before.
 
 ## 0.3.0 (unreleased)
 

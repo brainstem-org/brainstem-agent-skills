@@ -33,8 +33,9 @@ metadata:
 5. **Show a before/after change plan** with each changed field's current and new value, and wait for
    an explicit yes. Deletes and bulk changes (more than 5 records) need an itemised list and a second
    confirmation that names the count.
-6. **Execute** with PATCH (or DELETE), checking the response. Report 403 as "no permission" and
-   stop; do not retry another way.
+6. **Execute** with PATCH (or DELETE), checking the response. Report a 403 with the server's message
+   (the account's role, or the access given to this connection: `guides/permissions.md`) and stop; do
+   not retry another way or through another connection.
 7. **Verify** by re-reading the record and comparing every planned field; report anything that
    differs, plus the record's id and link.
 
@@ -43,4 +44,8 @@ metadata:
 - Prefer correcting over deleting. Delete only when the user asks for it explicitly.
 - Before deleting, read the resource page's *Deleting* line: it says which linked records are deleted
   with it and which links block the deletion. List those records in the plan.
-- Deletion cannot be undone through the API.
+- Deletion cannot be undone through the API; `guides/api-guide.md` says how a person can restore a
+  deleted record.
+- A deletion beyond the connection's access level is refused (`guides/permissions.md`): a read-only
+  connection deletes nothing, and deleting a project or lab resource itself needs full access. Tell the
+  user; do not delete through another connection or token.

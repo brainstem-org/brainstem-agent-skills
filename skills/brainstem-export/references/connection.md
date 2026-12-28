@@ -81,8 +81,9 @@ Use the first tool available that supports the required access mode:
    needs no token: the user signs in to it. If its tools answer that an account is needed, ask the user
    to sign in to the BrainSTEM server in the client (`/mcp` in Claude Code) instead of treating private
    data as unreachable. If it offers no `create_record`, the user connected it read-only; ask them to
-   connect again and allow changes when a write is wanted. It cannot delete records or save files: use
-   the next tool for deletions and for exports written to disk.
+   connect again and allow changes when a write is wanted. It cannot save files: use the next tool for
+   exports written to disk, and for a task it has no tool for at all (an older server has none for
+   deleting).
 2. **The Python client** `brainstem_python_api_tools`
    (`python3 -c "import importlib.metadata as m; print(m.version('brainstem_python_api_tools'))"` — or
    `python` on Windows):
@@ -101,6 +102,12 @@ Use the first tool available that supports the required access mode:
    Install it with `pip install "brainstem_python_api_tools>=2.1.0"` only if the user agrees.
 3. **The `brainstem` CLI** (installed with the client), for single-record reads and writes.
 4. **Plain HTTPS**. Add `Authorization: Bearer <token>` only for private requests.
+
+What a connection or token may do beyond reading is chosen by the user when they connect the app or
+create the token (`guides/client-usage.md`, `guides/permissions.md`), and it is the same through every
+tool above. When a call is refused because the connection or token lacks that access (the 403 says
+so), tell the user what the server said and what they would have to allow. Never switch to another
+tool, connection or token to make a change that one of them refused.
 
 How to use each one on this server, and the known limits of each client version, is in
 `guides/client-usage.md`.

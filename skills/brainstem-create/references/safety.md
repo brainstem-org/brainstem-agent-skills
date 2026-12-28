@@ -42,3 +42,5 @@ These rules apply to every BrainSTEM workflow.
 - Keep these apart in answers: no matching records you can read; a 403 or 401; public-portal-only
   results; a result list truncated by paging; a facet you could not enforce.
 - If an operation is unsupported by the API, say so instead of approximating it.
+- Report a 403 with the server's own message. It is either the account's role or the access the user
+  gave this connection (`guides/permissions.md`); do not guess which, and do not work around either.

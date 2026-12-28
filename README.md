@@ -36,10 +36,12 @@ skill installed for every supported agent.
 
 The plugin also connects Claude Code to the BrainSTEM MCP server (`https://www.brainstem.org/mcp`). Run
 `/mcp`, choose `plugin:brainstem:brainstem` and sign in: BrainSTEM opens in the browser (two-factor
-authentication applies) and asks what to allow. Reading is always allowed; creating and changing records is
-an option that is off by default. There is no token to copy, and the connection is listed, and can be
-ended, on your [token page](https://www.brainstem.org/private/users/tokens/). If you already use BrainSTEM
-through a claude.ai connector or `claude mcp add` with the same address, Claude Code connects once.
+authentication applies) and asks what to allow. Reading is always allowed; creating, changing and deleting
+records as a contributor is an option that is off by default, and so is full access on top of it (changing
+or deleting a project or lab resource itself, making records public, changing who has access). There is no
+token to copy, and the connection is listed, and can be ended, on your
+[token page](https://www.brainstem.org/private/users/tokens/). If you already use BrainSTEM through a
+claude.ai connector or `claude mcp add` with the same address, Claude Code connects once.
 
 **Manual / Bash** (no Node.js required; any OS): download or clone this repository and copy the
 `brainstem-*` folders from `skills/` into your agent’s skills directory (keeping each folder’s
@@ -55,10 +57,11 @@ Only `claude` and `codex` accept `--project`.
 
 ## Connect to BrainSTEM
 
-With the Claude Code plugin, signing in through `/mcp` (above) is enough to search, create and update
-records. The MCP server cannot delete records or write files, so the setup below is still needed for
-deletions, for exports saved to disk and for NWB conversion, and it is the only connection for agents
-that installed the skills any other way.
+With the Claude Code plugin, signing in through `/mcp` (above) is enough to search, create, update and
+delete records. The MCP server cannot write files, so the setup below is still needed for exports saved
+to disk and for NWB conversion, and it is the only connection for agents that installed the skills any
+other way. A token has the same access levels as the connection: choose the level on the approval page
+of `brainstem login`, or when you create the token.
 
 | What you want to do | Setup |
 |---|---|
@@ -122,7 +125,7 @@ the description of the exact server it talks to, and nothing in this repository 
 |---|---|
 | "the skills do not match this server" | the server has no agent reference, or a different data model; the skills stay read-only there |
 | 401 | token missing or expired: run `brainstem login` in your terminal |
-| 403 | your role does not allow it (see the server's `guides/permissions.md`) |
+| 403 | your role does not allow it, or the connection or token was not given the access (changing or deleting a project or lab resource itself, publishing and changing members need full access): the message says which (see the server's `guides/permissions.md`) |
 | results look incomplete | the agent reports truncation and unreadable scopes; public-portal searches only see public projects |
 
 ## How it works
